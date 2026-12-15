@@ -1,0 +1,115 @@
+{
+  "decision": "NO-GO",
+  "sha": "165dc7ea3fe72e3c08fa1cf2f930de06b0b931f8",
+  "branch": "main",
+  "before": "?? regimefolio/ (nested checkout, same HEAD, excluded); no tracked changes",
+  "date": "2026-12-15 UTC",
+  "environment": "Darwin 25.6 arm64 Python 3.14.6 pytest 9.1.1, all 10 requirements.txt pins matched",
+  "isolation": "local clone of outer HEAD; clean env, venv first on executable search path, temporary storage and matplotlib cache, plugin autoload disabled. Restricted sandbox. No runtime files copied.",
+  "commands": [
+    "git clone --quiet --local --no-hardlinks . <tmp>/src",
+    "python -m pytest -q --tb=no --disable-warnings --junitxml=../run.xml",
+    "python scripts/check_safety_mutations.py (filtered PASS/FAIL and summary)",
+    "python -m pytest -q tests/test_probe.py --tb=short (after baseline, temporary file only)",
+    "python -m compileall -q <tmp>/src (including probes)",
+    "git diff --check (outer checkout before documents)"
+  ],
+  "suite": {
+    "status": "PARTIALLY_VERIFIED",
+    "exit": 1,
+    "seconds": 24.11,
+    "collected": 188,
+    "passed": 169,
+    "failed": 11,
+    "errors": 8,
+    "skipped": 0,
+    "claim_182": "CONTRADICTED as current inventory; historical modules + six test_security cases. All-green historical run UNVERIFIED",
+    "by_module_pass_fail_error": {
+      "execution_cli": [
+        3,
+        0,
+        0
+      ],
+      "execution_crash_concurrency": [
+        0,
+        0,
+        4
+      ],
+      "execution_ledger": [
+        23,
+        0,
+        0
+      ],
+      "execution_service": [
+        22,
+        0,
+        0
+      ],
+      "live_blackbox": [
+        2,
+        0,
+        0
+      ],
+      "live_ui": [
+        1,
+        0,
+        0
+      ],
+      "order_engine": [
+        37,
+        0,
+        4
+      ],
+      "order_stream": [
+        1,
+        10,
+        0
+      ],
+      "read_model": [
+        10,
+        0,
+        0
+      ],
+      "safety_regressions": [
+        33,
+        0,
+        0
+      ],
+      "security": [
+        6,
+        0,
+        0
+      ],
+      "toss_client": [
+        31,
+        1,
+        0
+      ]
+    },
+    "blocked": "PermissionError errno 1 localhost socket setup, all 19. Not evidence of functional failure or success.",
+    "blocked_nodes": "execution_crash_concurrency all four; order_engine test_four_processes_submit_once[0..2], test_process_crash_after_remote_acceptance; toss_client test_read_only_http_blackbox; order_stream 10 socket cases"
+  },
+  "concurrency_4x100": "BLOCKED before first round; duplicate count unknown",
+  "crash_boundaries": "BLOCKED before_send, after_remote, after_ack",
+  "event_sequences": {
+    "status": "VERIFIED",
+    "seed": 20261027,
+    "count": 1000,
+    "test": "tests/test_execution_ledger.py:59",
+    "scope": "one accumulating ledger, final holdings and unsettled only"
+  },
+  "mutations": {
+    "status": "VERIFIED",
+    "detected": 10,
+    "total": 10,
+    "scope": "scripts/check_safety_mutations.py exit-1 criterion only; causal failure not independently classified"
+  },
+  "compileall": "VERIFIED",
+  "diff_check": "VERIFIED",
+  "live_account": false,
+  "live_orders": false,
+  "live_ws": false,
+  "prior_user_read_only": "PARTIALLY_VERIFIED user-reported empty snapshot only",
+  "probe_results": "4 passed in 0.94 s: three defect characterizations and one four-regime smoke check. Passing defect assertions means unsafe behavior reproduced.",
+  "temporary_probe_source": "from test_execution_service import service,planned,QUOTE\nfrom test_execution_ledger import ledger,order\nfrom safety import fresh,utc\nimport pandas as pd\nimport backtest,live_core\n\ndef test_halt(service):\n    intent=planned(service)\n    send=service.client.submit\n    transmit=service._transmit\n    def boundary(op):\n        service.ledger.halt(service.account)\n        return transmit(op)\n    service._transmit=boundary\n    service.create(intent,QUOTE)\n    assert len(service.client.calls)==1\n\ndef test_missing():\n    fresh(None,utc()+pd.Timedelta(seconds=1),30)\n\ndef test_revert(ledger):\n    ledger.observe('1',order(filled='2'))\n    ledger.observe('1',order(filled='5'))\n    assert ledger.observe('1',order(filled='2'))=='DUPLICATE'\n\ndef test_signal():\n    for g in (False,True):\n        for i in (False,True):\n            p=pd.DataFrame(100.,index=pd.RangeIndex(200),columns=['SPY',*backtest.POS_BASKET,*backtest.NEG_BASKET])\n            p.loc[199,'SPY']=101 if g else 100\n            y=pd.Series([1.9]*199+[2.1 if i else 2.0])\n            for df in (backtest.compute_signals(p,y)[0],live_core.signal_details(p,y)):\n                assert list(df.index)==[199]\n                assert tuple(df.iloc[0][['growth_on','inflation_on']])==(g,i)\n            assert backtest.REGIME_POSITIONS[g,i]==({(True,True):{'XLE':1},(True,False):{'XLK':1},(False,True):{'XLU':1},(False,False):{'XLP':.5,'IEF':.5}}[g,i])\n"
+}

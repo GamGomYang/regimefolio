@@ -1,0 +1,685 @@
+[
+  {
+    "test_id": "T01",
+    "invariant_id": [
+      "INV-11"
+    ],
+    "gate_id": "G0",
+    "severity": "CRITICAL",
+    "component": "baseline",
+    "layer": [
+      "L0",
+      "L1",
+      "L7"
+    ],
+    "preconditions": "fresh clone",
+    "input": "historical inventory + security",
+    "fault": "loopback denied or test skipped",
+    "expected_result": "gate stays closed until 188 current cases and 10 mutants accounted, no nonpass",
+    "oracle": "signed inventory vs JUnit and failure reasons",
+    "evidence": "baseline: sanitized input digest, trace, oracle diff, verdict",
+    "priority": "P0",
+    "implementation_status": "SPECIFIED",
+    "task": "S0"
+  },
+  {
+    "test_id": "T02",
+    "invariant_id": [
+      "INV-11"
+    ],
+    "gate_id": "G1",
+    "severity": "HIGH",
+    "component": "signal",
+    "layer": [
+      "L1",
+      "L2"
+    ],
+    "preconditions": "200 XNYS closes",
+    "input": "199×100 then 100/101; y lag 1.9 end 2/2.1",
+    "fault": "drop one required session",
+    "expected_result": "four allocations per truth table; gap blocks",
+    "oracle": "rational SMA and fixed allocation table",
+    "evidence": "signal: sanitized input digest, trace, oracle diff, verdict",
+    "priority": "P1",
+    "implementation_status": "SPECIFIED",
+    "task": "S1"
+  },
+  {
+    "test_id": "T03",
+    "invariant_id": [
+      "INV-11"
+    ],
+    "gate_id": "G1",
+    "severity": "HIGH",
+    "component": "slope",
+    "layer": [
+      "L2",
+      "L8"
+    ],
+    "preconditions": "61 returns plus warmup",
+    "input": "constant ratio then rising/falling; y=2.1 flat",
+    "fault": "scale prices ×10 and append future crash",
+    "expected_result": "only positive slope enables inflation; prefix stable",
+    "oracle": "exact cross products",
+    "evidence": "slope: sanitized input digest, trace, oracle diff, verdict",
+    "priority": "P1",
+    "implementation_status": "SPECIFIED",
+    "task": "S1"
+  },
+  {
+    "test_id": "T04",
+    "invariant_id": [
+      "INV-07",
+      "INV-11"
+    ],
+    "gate_id": "G1",
+    "severity": "HIGH",
+    "component": "calendar",
+    "layer": [
+      "L1",
+      "L8"
+    ],
+    "preconditions": "XNYS schedule pinned",
+    "input": "Nov 29 2024 close +899/900s; Mar DST",
+    "fault": "missing last session or late vintage",
+    "expected_result": "no early freeze or retroactive fill",
+    "oracle": "independent UTC calendar and publication log",
+    "evidence": "calendar: sanitized input digest, trace, oracle diff, verdict",
+    "priority": "P1",
+    "implementation_status": "SPECIFIED",
+    "task": "S1"
+  },
+  {
+    "test_id": "T05",
+    "invariant_id": [
+      "INV-11"
+    ],
+    "gate_id": "G1",
+    "severity": "HIGH",
+    "component": "vintage",
+    "layer": [
+      "L3",
+      "L8"
+    ],
+    "preconditions": "two releases same date",
+    "input": "1.99 at D then 2.01 at E; non-session release",
+    "fault": "backfill after decision",
+    "expected_result": "D immutable, correction queued, no silent replay change",
+    "oracle": "bitemporal as-of join",
+    "evidence": "vintage: sanitized input digest, trace, oracle diff, verdict",
+    "priority": "P1",
+    "implementation_status": "SPECIFIED",
+    "task": "S1"
+  },
+  {
+    "test_id": "T06",
+    "invariant_id": [
+      "INV-05",
+      "INV-12"
+    ],
+    "gate_id": "G1",
+    "severity": "HIGH",
+    "component": "shadow",
+    "layer": [
+      "L8"
+    ],
+    "preconditions": "zero cost 50:50",
+    "input": "one asset doubles then halves",
+    "fault": "repeat same target after drift",
+    "expected_result": "fixed NAV 1.125 vs held 1; charge drift if reset after first move",
+    "oracle": "hand cashflow table",
+    "evidence": "shadow: sanitized input digest, trace, oracle diff, verdict",
+    "priority": "P1",
+    "implementation_status": "SPECIFIED",
+    "task": "S1"
+  },
+  {
+    "test_id": "T07",
+    "invariant_id": [
+      "INV-11",
+      "INV-12"
+    ],
+    "gate_id": "G1",
+    "severity": "HIGH",
+    "component": "plan",
+    "layer": [
+      "L2",
+      "L5"
+    ],
+    "preconditions": "confirmed target two shares, held one",
+    "input": "buy two or sell one",
+    "fault": "wrong delta or changed hash",
+    "expected_result": "reject both; allow buy one only within caps",
+    "oracle": "integer target minus holdings and reservations",
+    "evidence": "plan: sanitized input digest, trace, oracle diff, verdict",
+    "priority": "P1",
+    "implementation_status": "SPECIFIED",
+    "task": "S1"
+  },
+  {
+    "test_id": "T08",
+    "invariant_id": [
+      "INV-07",
+      "INV-08"
+    ],
+    "gate_id": "G2",
+    "severity": "CRITICAL",
+    "component": "auth",
+    "layer": [
+      "L3",
+      "L4"
+    ],
+    "preconditions": "two fake processes",
+    "input": "mint A then B; 401 403 429 503",
+    "fault": "revocation or malformed retry header",
+    "expected_result": "single issuer; invalidate readiness; no write retry",
+    "oracle": "fake server token epoch and request count",
+    "evidence": "auth: sanitized input digest, trace, oracle diff, verdict",
+    "priority": "P0",
+    "implementation_status": "SPECIFIED",
+    "task": "S2"
+  },
+  {
+    "test_id": "T09",
+    "invariant_id": [
+      "INV-07",
+      "INV-12"
+    ],
+    "gate_id": "G2",
+    "severity": "CRITICAL",
+    "component": "schema",
+    "layer": [
+      "L3"
+    ],
+    "preconditions": "pinned request and response",
+    "input": "quotes A,B; order unknown enum; null timestamp",
+    "fault": "return A,A or omit fee",
+    "expected_result": "reject invalid set/time; incomplete costs block readiness",
+    "oracle": "schema validator plus multiset",
+    "evidence": "schema: sanitized input digest, trace, oracle diff, verdict",
+    "priority": "P0",
+    "implementation_status": "SPECIFIED",
+    "task": "S2"
+  },
+  {
+    "test_id": "T10",
+    "invariant_id": [
+      "INV-05",
+      "INV-08"
+    ],
+    "gate_id": "G2",
+    "severity": "CRITICAL",
+    "component": "pages",
+    "layer": [
+      "L3",
+      "L4"
+    ],
+    "preconditions": "OPEN and CLOSED plus transaction fixtures",
+    "input": "short page hasNext; cursor repeats",
+    "fault": "move open to closed between pages",
+    "expected_result": "complete stable rescan or halt, never certify partial",
+    "oracle": "fixture manifest ID sets and cut",
+    "evidence": "pages: sanitized input digest, trace, oracle diff, verdict",
+    "priority": "P0",
+    "implementation_status": "SPECIFIED",
+    "task": "S2"
+  },
+  {
+    "test_id": "T11",
+    "invariant_id": [
+      "INV-01",
+      "INV-10"
+    ],
+    "gate_id": "G2",
+    "severity": "CRITICAL",
+    "component": "idempotency",
+    "layer": [
+      "L3",
+      "L6"
+    ],
+    "preconditions": "fake accepts then loses response",
+    "input": "599,600,601 seconds; changed body",
+    "fault": "restart and same logical intent",
+    "expected_result": "one create total, no resend even after expiry",
+    "oracle": "independent wire log",
+    "evidence": "idempotency: sanitized input digest, trace, oracle diff, verdict",
+    "priority": "P0",
+    "implementation_status": "SPECIFIED",
+    "task": "S2"
+  },
+  {
+    "test_id": "T12",
+    "invariant_id": [
+      "INV-04",
+      "INV-08"
+    ],
+    "gate_id": "G2",
+    "severity": "CRITICAL",
+    "component": "ws-contract",
+    "layer": [
+      "L3",
+      "L4"
+    ],
+    "preconditions": "pinned AsyncAPI and topic",
+    "input": "ACK subset; wrong topic; unknown event",
+    "fault": "loss, reorder, extra frame",
+    "expected_result": "quarantine, halt, REST before ready",
+    "oracle": "independent frame grammar",
+    "evidence": "ws-contract: sanitized input digest, trace, oracle diff, verdict",
+    "priority": "P0",
+    "implementation_status": "SPECIFIED",
+    "task": "S2"
+  },
+  {
+    "test_id": "T13",
+    "invariant_id": [
+      "INV-02",
+      "INV-03",
+      "INV-04"
+    ],
+    "gate_id": "G3",
+    "severity": "CRITICAL",
+    "component": "fills",
+    "layer": [
+      "L2",
+      "L5"
+    ],
+    "preconditions": "empty ledger",
+    "input": "ACK then q=2,5,2 REST; duplicate WS",
+    "fault": "last REST exact earlier digest",
+    "expected_result": "ACK zero; preserve five; regression blocks",
+    "oracle": "cumulative high water and dispute bit",
+    "evidence": "fills: sanitized input digest, trace, oracle diff, verdict",
+    "priority": "P0",
+    "implementation_status": "SPECIFIED",
+    "task": "S3"
+  },
+  {
+    "test_id": "T14",
+    "invariant_id": [
+      "INV-03",
+      "INV-04",
+      "INV-05"
+    ],
+    "gate_id": "G3",
+    "severity": "CRITICAL",
+    "component": "replace",
+    "layer": [
+      "L5",
+      "L8"
+    ],
+    "preconditions": "parent two child three",
+    "input": "independent vs carried; late parent; rejected child",
+    "fault": "ambiguous basis",
+    "expected_result": "five or three only with certified cut; else halt",
+    "oracle": "independent chain cash book",
+    "evidence": "replace: sanitized input digest, trace, oracle diff, verdict",
+    "priority": "P0",
+    "implementation_status": "SPECIFIED",
+    "task": "S3"
+  },
+  {
+    "test_id": "T15",
+    "invariant_id": [
+      "INV-05",
+      "INV-06",
+      "INV-07"
+    ],
+    "gate_id": "G3",
+    "severity": "CRITICAL",
+    "component": "cash",
+    "layer": [
+      "L2",
+      "L4"
+    ],
+    "preconditions": "USD KRW opening evidence",
+    "input": "FX legs, deposit, withdrawal, dividend, split, fee, settlement",
+    "fault": "stale 30s+1ms or missing leg; power high",
+    "expected_result": "zero unexplained difference or halt; settlement conserves total",
+    "oracle": "double entry per currency",
+    "evidence": "cash: sanitized input digest, trace, oracle diff, verdict",
+    "priority": "P0",
+    "implementation_status": "SPECIFIED",
+    "task": "S3"
+  },
+  {
+    "test_id": "T16",
+    "invariant_id": [
+      "INV-05",
+      "INV-06"
+    ],
+    "gate_id": "G3",
+    "severity": "CRITICAL",
+    "component": "transactions",
+    "layer": [
+      "L3",
+      "L8"
+    ],
+    "preconditions": "settled and pending groups",
+    "input": "future due, US aggregate, KR split, stock transfer",
+    "fault": "missing stable linkage, to=today",
+    "expected_result": "no inferred order or cash, report coverage gap",
+    "oracle": "independent closing statement",
+    "evidence": "transactions: sanitized input digest, trace, oracle diff, verdict",
+    "priority": "P0",
+    "implementation_status": "SPECIFIED",
+    "task": "S3"
+  },
+  {
+    "test_id": "T17",
+    "invariant_id": [
+      "INV-05",
+      "INV-12"
+    ],
+    "gate_id": "G3",
+    "severity": "CRITICAL",
+    "component": "precision",
+    "layer": [
+      "L1",
+      "L2"
+    ],
+    "preconditions": "decimal strings",
+    "input": "0.9999,1,1.001,NaN,1.1 shares",
+    "fault": "binary float and overflow product",
+    "expected_result": "first two prices valid, others blocked incl floats",
+    "oracle": "integer ticks and Fraction",
+    "evidence": "precision: sanitized input digest, trace, oracle diff, verdict",
+    "priority": "P0",
+    "implementation_status": "SPECIFIED",
+    "task": "S3"
+  },
+  {
+    "test_id": "T18",
+    "invariant_id": [
+      "INV-07",
+      "INV-08",
+      "INV-09"
+    ],
+    "gate_id": "G4",
+    "severity": "CRITICAL",
+    "component": "dispatch",
+    "layer": [
+      "L5",
+      "L7"
+    ],
+    "preconditions": "fake claim committed",
+    "input": "pause before transmit",
+    "fault": "halt, disconnect, quote expires or generation changes",
+    "expected_result": "zero sends if before dispatch commit; after commit treat as uncertain",
+    "oracle": "barrier trace and fake counter",
+    "evidence": "dispatch: sanitized input digest, trace, oracle diff, verdict",
+    "priority": "P0",
+    "implementation_status": "SPECIFIED",
+    "task": "S4"
+  },
+  {
+    "test_id": "T19",
+    "invariant_id": [
+      "INV-07",
+      "INV-08",
+      "INV-11"
+    ],
+    "gate_id": "G4",
+    "severity": "CRITICAL",
+    "component": "modify",
+    "layer": [
+      "L1",
+      "L5"
+    ],
+    "preconditions": "old accepted order",
+    "input": "latest signal D+8; multiple price increases",
+    "fault": "no newer signal or sellable shrinks",
+    "expected_result": "block stale or over cap including reservations",
+    "oracle": "independent worst exposure",
+    "evidence": "modify: sanitized input digest, trace, oracle diff, verdict",
+    "priority": "P0",
+    "implementation_status": "SPECIFIED",
+    "task": "S4"
+  },
+  {
+    "test_id": "T20",
+    "invariant_id": [
+      "INV-04",
+      "INV-08",
+      "INV-10"
+    ],
+    "gate_id": "G4",
+    "severity": "CRITICAL",
+    "component": "cancel",
+    "layer": [
+      "L4",
+      "L5"
+    ],
+    "preconditions": "halted confirmed open",
+    "input": "partial two then one during cancel",
+    "fault": "cancel ACK lost or rejected",
+    "expected_result": "retain three, verify residual, no blind retry",
+    "oracle": "broker timeline",
+    "evidence": "cancel: sanitized input digest, trace, oracle diff, verdict",
+    "priority": "P0",
+    "implementation_status": "SPECIFIED",
+    "task": "S4"
+  },
+  {
+    "test_id": "T21",
+    "invariant_id": [
+      "INV-01",
+      "INV-10",
+      "INV-11"
+    ],
+    "gate_id": "G4",
+    "severity": "CRITICAL",
+    "component": "receipt",
+    "layer": [
+      "L5",
+      "L6"
+    ],
+    "preconditions": "unknown operation A",
+    "input": "same economics B and unrelated receipt",
+    "fault": "wrong owner, parent or altered reference",
+    "expected_result": "no query or bind across owners, keep unknown",
+    "oracle": "signed fixture relation graph",
+    "evidence": "receipt: sanitized input digest, trace, oracle diff, verdict",
+    "priority": "P0",
+    "implementation_status": "SPECIFIED",
+    "task": "S4"
+  },
+  {
+    "test_id": "T22",
+    "invariant_id": [
+      "INV-08",
+      "INV-09"
+    ],
+    "gate_id": "G5",
+    "severity": "CRITICAL",
+    "component": "lease",
+    "layer": [
+      "L6",
+      "L7"
+    ],
+    "preconditions": "worker A scanning",
+    "input": "B takes lease after 90s",
+    "fault": "resume A; event during READY publish",
+    "expected_result": "zero stale commits, gap blocks",
+    "oracle": "epoch log and queue watermark",
+    "evidence": "lease: sanitized input digest, trace, oracle diff, verdict",
+    "priority": "P0",
+    "implementation_status": "SPECIFIED",
+    "task": "S5"
+  },
+  {
+    "test_id": "T23",
+    "invariant_id": [
+      "INV-01",
+      "INV-09",
+      "INV-10"
+    ],
+    "gate_id": "G5",
+    "severity": "CRITICAL",
+    "component": "crash",
+    "layer": [
+      "L6",
+      "L7"
+    ],
+    "preconditions": "four contenders",
+    "input": "before send, remote accept, ACK before bind, bind before projection",
+    "fault": "SIGKILL and replay",
+    "expected_result": "at most one POST; unknown stays blocked; verified evidence restores links",
+    "oracle": "external fake append log",
+    "evidence": "crash: sanitized input digest, trace, oracle diff, verdict",
+    "priority": "P0",
+    "implementation_status": "SPECIFIED",
+    "task": "S5"
+  },
+  {
+    "test_id": "T24",
+    "invariant_id": [
+      "INV-05",
+      "INV-08",
+      "INV-09"
+    ],
+    "gate_id": "G5",
+    "severity": "CRITICAL",
+    "component": "storage",
+    "layer": [
+      "L6",
+      "L7"
+    ],
+    "preconditions": "backup before claim",
+    "input": "busy, ENOSPC, failed commit, restore old DB",
+    "fault": "late fill or missing journal",
+    "expected_result": "no automatic release; quarantine until replay exact",
+    "oracle": "external generation and checkpoint",
+    "evidence": "storage: sanitized input digest, trace, oracle diff, verdict",
+    "priority": "P0",
+    "implementation_status": "SPECIFIED",
+    "task": "S5"
+  },
+  {
+    "test_id": "T25",
+    "invariant_id": [
+      "INV-05",
+      "INV-07",
+      "INV-08"
+    ],
+    "gate_id": "G5",
+    "severity": "CRITICAL",
+    "component": "scan",
+    "layer": [
+      "L6",
+      "L7"
+    ],
+    "preconditions": "prior reconciliation valid",
+    "input": "cash passes then power fails",
+    "fault": "concurrent fill or timeout",
+    "expected_result": "no reusable partial scan or stale authorization",
+    "oracle": "cut version vector",
+    "evidence": "scan: sanitized input digest, trace, oracle diff, verdict",
+    "priority": "P0",
+    "implementation_status": "SPECIFIED",
+    "task": "S5"
+  },
+  {
+    "test_id": "T26",
+    "invariant_id": [
+      "INV-08",
+      "INV-09",
+      "INV-11"
+    ],
+    "gate_id": "G6",
+    "severity": "CRITICAL",
+    "component": "security",
+    "layer": [
+      "L0",
+      "L6"
+    ],
+    "preconditions": "deny egress sandbox",
+    "input": "synthetic canary, symlink, malicious response",
+    "fault": "secret echo, child DNS or backup interrupted",
+    "expected_result": "no disclosure or usable partial backup",
+    "oracle": "filesystem scan plus egress counters",
+    "evidence": "security: sanitized input digest, trace, oracle diff, verdict",
+    "priority": "P0",
+    "implementation_status": "SPECIFIED",
+    "task": "S6"
+  },
+  {
+    "test_id": "T27",
+    "invariant_id": [
+      "INV-05",
+      "INV-06",
+      "INV-07"
+    ],
+    "gate_id": "G7",
+    "severity": "CRITICAL",
+    "component": "readonly",
+    "layer": [
+      "L9"
+    ],
+    "preconditions": "separate approval and isolated read client",
+    "input": "two cuts including positions and cash",
+    "fault": "missing statement or stale snapshot",
+    "expected_result": "all supported fields match or block",
+    "oracle": "independent broker statement",
+    "evidence": "readonly: sanitized input digest, trace, oracle diff, verdict",
+    "priority": "P2",
+    "implementation_status": "BLOCKED",
+    "task": "S7"
+  },
+  {
+    "test_id": "T28",
+    "invariant_id": [
+      "INV-05",
+      "INV-07",
+      "INV-11",
+      "INV-12"
+    ],
+    "gate_id": "G8",
+    "severity": "CRITICAL",
+    "component": "shadow-live",
+    "layer": [
+      "L10"
+    ],
+    "preconditions": "approved observations",
+    "input": "two month ends including rotation and unchanged allocation",
+    "fault": "late data and drift",
+    "expected_result": "zero writes, zero unexplained NAV or plan delta",
+    "oracle": "sealed parallel book",
+    "evidence": "shadow-live: sanitized input digest, trace, oracle diff, verdict",
+    "priority": "P2",
+    "implementation_status": "BLOCKED",
+    "task": "S8"
+  },
+  {
+    "test_id": "T29",
+    "invariant_id": [
+      "INV-01",
+      "INV-02",
+      "INV-03",
+      "INV-04",
+      "INV-05",
+      "INV-06",
+      "INV-07",
+      "INV-08",
+      "INV-09",
+      "INV-10",
+      "INV-11",
+      "INV-12"
+    ],
+    "gate_id": "G9",
+    "severity": "CRITICAL",
+    "component": "restricted",
+    "layer": [
+      "L11"
+    ],
+    "preconditions": "separate scoped written approval",
+    "input": "preapproved capped lifecycle",
+    "fault": "any deviation, timeout or unknown",
+    "expected_result": "stop, reconcile, no further increase",
+    "oracle": "operator and independent broker receipts",
+    "evidence": "restricted: sanitized input digest, trace, oracle diff, verdict",
+    "priority": "P2",
+    "implementation_status": "BLOCKED",
+    "task": "S9"
+  }
+]
