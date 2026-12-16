@@ -20,6 +20,8 @@ from safety import SafetyError, decimal, fresh, utc
 from broker.security import private_database
 
 SCHEMA = """
+CREATE TABLE IF NOT EXISTS plan_cut(intent TEXT PRIMARY KEY, snapshot TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS plan_signal(intent TEXT PRIMARY KEY, provenance TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS broker_schema(version INTEGER PRIMARY KEY);
 INSERT OR IGNORE INTO broker_schema VALUES(1);
 CREATE TABLE IF NOT EXISTS broker_accounts(
@@ -154,6 +156,17 @@ class Engine:
                 conn.execute('INSERT INTO reconciliation_issues(account,code,at) VALUES(?,?,?)', (account, 'ACCOUNT_MISMATCH', self.now().isoformat()))
             return ok
 
+    @staticmethod
+    def execution_cut(conn, account):
+        if not conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='scan_epoch'").fetchone():
+            return None  # Standalone simulator
+        row = conn.execute('''SELECT e.scan_id,l.generation,l.checked_cash,b.snapshot,b.snapshot_at,
+                                    s.generation,s.last_rx
+                             FROM scan_epoch e JOIN ledger_accounts l USING(account)
+                             JOIN broker_accounts b USING(account) JOIN stream_state s USING(account)
+                             WHERE account=?''',(account,)).fetchone()
+        return json.dumps(tuple(row)) if row else None
+
     def plan(self, account, signal_date, symbol, side, quantity, price):
         quantity, price = decimal(quantity), decimal(price)
         if symbol not in live_core.TRADE_TICKERS or side not in {'BUY', 'SELL'}:
@@ -163,7 +176,7 @@ class Engine:
             raise SafetyError('INVALID_ORDER_INCREMENT')
         now = self.now()
         with self.transaction() as conn:
-            signal = conn.execute('SELECT s.target_weights,p.confirmed_at FROM live_signal_snapshots s JOIN signal_provenance p USING(signal_date) WHERE s.signal_date=? AND s.is_month_end=1', (signal_date,)).fetchone()
+            signal = conn.execute('SELECT s.signal_date,s.target_weights,s.code_version,p.input_hash,p.confirmed_at FROM live_signal_snapshots s JOIN signal_provenance p USING(signal_date) WHERE s.signal_date=? AND s.is_month_end=1', (signal_date,)).fetchone()
             if signal is None or utc(signal['confirmed_at']) > now:
                 raise SafetyError('CONFIRMED_SIGNAL_REQUIRED')
             if conn.execute('SELECT 1 FROM signal_revisions WHERE signal_date=?', (signal_date,)).fetchone():
@@ -181,6 +194,10 @@ class Engine:
             intent = str(uuid.uuid4())
             conn.execute('INSERT INTO order_intents(id,account,signal_date,symbol,side,quantity,price,currency,state,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)',
                          (intent, account, signal_date, symbol, side, str(quantity), str(price), 'USD', 'PLANNED', now.isoformat()))
+            conn.execute('INSERT INTO plan_signal VALUES(?,?)',(intent,json.dumps(tuple(signal))))
+            cut = self.execution_cut(conn,account)
+            if cut:
+                conn.execute('INSERT INTO plan_cut VALUES(?,?)',(intent,cut))
             self._event(conn, intent, 'PLANNED')
             return intent
 

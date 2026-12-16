@@ -1,0 +1,115 @@
+{
+  "decision": "NO-GO",
+  "baseline_head": "1b151d90a34b1b8bff1f5347026149af4c99f9a8",
+  "initial_worktree": "clean",
+  "initial_index": "clean",
+  "audit_documents_preserved": 9,
+  "red_probes": {
+    "T18": "fake sends 1, expected 0",
+    "T13": "DUPLICATE, expected CUMULATIVE_REGRESSION",
+    "T09": "STALE_OR_FUTURE_DATA, expected MISSING_TIME"
+  },
+  "green_probes": {
+    "passed": 6,
+    "failed": 0
+  },
+  "restricted_suite": {
+    "passed": 172,
+    "failed": 11,
+    "errors": 8,
+    "environment_blocked": 19
+  },
+  "socket_enabled_suite_initial": {
+    "passed": 189,
+    "failed": 2,
+    "errors": 0,
+    "failures": [
+      "test_restart_at_durable_boundaries[before_send]",
+      "test_restart_at_durable_boundaries[after_remote]"
+    ]
+  },
+  "socket_enabled_suite_final": {
+    "passed": 197,
+    "failed": 0,
+    "errors": 0,
+    "command": ".venv/bin/python -m pytest -q tests --tb=no --disable-warnings --junitxml=/tmp/regimefolio-followup-final.xml"
+  },
+  "existing_mutations": {
+    "reported_detected": 10,
+    "total": 10,
+    "causality_verified": false
+  },
+  "rest_openapi": {
+    "version": "1.2.32",
+    "bytes": 538252,
+    "sha256": "c5575957e7e6c898da2fb3c825f4f37498a56d5cc02636868844bfa7b58609a1",
+    "path": "/api/v1/transactions"
+  },
+  "implemented_tests": [
+    "T09",
+    "T13",
+    "T16",
+    "T18",
+    "T21",
+    "T23",
+    "T25"
+  ],
+  "test_matrix_status": {
+    "T01": "BLOCKED",
+    "T02": "NOT_IMPLEMENTED",
+    "T03": "NOT_IMPLEMENTED",
+    "T04": "NOT_IMPLEMENTED",
+    "T05": "NOT_IMPLEMENTED",
+    "T06": "NOT_IMPLEMENTED",
+    "T07": "BLOCKED",
+    "T08": "BLOCKED",
+    "T09": "BLOCKED",
+    "T10": "NOT_IMPLEMENTED",
+    "T11": "NOT_IMPLEMENTED",
+    "T12": "BLOCKED",
+    "T13": "BLOCKED",
+    "T14": "NOT_IMPLEMENTED",
+    "T15": "BLOCKED",
+    "T16": "BLOCKED",
+    "T17": "NOT_IMPLEMENTED",
+    "T18": "BLOCKED",
+    "T19": "NOT_IMPLEMENTED",
+    "T20": "NOT_IMPLEMENTED",
+    "T21": "BLOCKED",
+    "T22": "BLOCKED",
+    "T23": "BLOCKED",
+    "T24": "NOT_IMPLEMENTED",
+    "T25": "BLOCKED",
+    "T26": "NOT_IMPLEMENTED",
+    "T27": "BLOCKED",
+    "T28": "BLOCKED",
+    "T29": "BLOCKED"
+  },
+  "compileall": "PASS",
+  "diff_check": "PASS",
+  "gates": {
+    "G0": "NO-GO",
+    "G1": "NO-GO",
+    "G2": "NO-GO",
+    "G3": "NO-GO",
+    "G4": "NO-GO",
+    "G5": "NO-GO",
+    "G6": "NO-GO",
+    "G7": "NO-GO",
+    "G8": "NO-GO",
+    "G9": "NO-GO"
+  },
+  "real_account_access": false,
+  "real_order_requests": 0,
+  "latest_suite": {
+    "passed": 205,
+    "failed": 0,
+    "errors": 0,
+    "command": ".venv/bin/python -m pytest -q tests --tb=no --disable-warnings --junitxml=/tmp/regimefolio-task-final.xml"
+  },
+  "new_mutations": {
+    "detected": 8,
+    "total": 8
+  },
+  "test_matrix_detail": "docs/verification/test-matrix-results.json"
+}

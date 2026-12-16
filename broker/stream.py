@@ -30,7 +30,7 @@ class OrderStream:
             raise SafetyError('INVALID_STREAM_LIMITS')
         self.ledger,self.client,self.account=ledger,client,str(client.account)
         self.synchronize=synchronize
-        self.ingest=ingest or (lambda row,source:self.ledger.observe(self.account,row,source=source))
+        self.ingest=ingest or (lambda row,source,expected_generation=None:self.ledger.observe(self.account,row,source=source,expected_generation=expected_generation))
         self.connector,self.queue_size=connector,queue_size
         self.monotonic,self.sleep=monotonic,sleep
         self.ping_seconds,self.pong_timeout=ping_seconds,pong_timeout
@@ -53,6 +53,9 @@ class OrderStream:
 
     def _state(self,state):
         with self.ledger.transaction() as conn:
+            current=conn.execute('SELECT updated_at FROM stream_state WHERE account=? AND generation=?',(self.account,self.generation)).fetchone()
+            if not current or not 0 <= (self.ledger.now()-utc(current[0])).total_seconds() < 90:
+                raise SafetyError('STREAM_LEASE_LOST')
             cursor=conn.execute('UPDATE stream_state SET state=?,updated_at=? WHERE account=? AND generation=?',
                                 (state,self.ledger.now().isoformat(),self.account,self.generation))
             if cursor.rowcount!=1:raise SafetyError('STREAM_LEASE_LOST')
@@ -77,10 +80,10 @@ class OrderStream:
         known={'PENDING','PARTIAL_FILL','FILL','CANCELING','CANCELED','REPLACING','REPLACED','REJECTED','CANCEL_REJECTED','REPLACE_REJECTED'}
         if data.get('event') not in known:
             # Preserve a structurally valid snapshot, but don't infer the unknown event.
-            self.ingest(data['order'],'WS')
+            self.ingest(data['order'],'WS',expected_generation=self.generation)
             self.ledger.issue(self.account,'UNKNOWN_STREAM_EVENT',data['order'].get('orderId'))
             raise SafetyError('UNKNOWN_STREAM_EVENT')
-        self.ingest(data['order'],'WS')
+        self.ingest(data['order'],'WS',expected_generation=self.generation)
         return 'ORDER'
 
     def session(self,stop=None):
@@ -90,6 +93,7 @@ class OrderStream:
         frames=queue.Queue(maxsize=self.queue_size)
         failed=threading.Event();finished=threading.Event()
         reader=None
+        publish = threading.Lock()
         def receive(ws):
             try:
                 while not stop.is_set() and not finished.is_set():
@@ -98,7 +102,11 @@ class OrderStream:
                     if not isinstance(raw,(str,bytes)) or len(raw)>1_000_000:
                         raise SafetyError('STREAM_FRAME_TOO_LARGE')
                     frame=json.loads(raw)
-                    frames.put_nowait(frame)
+                    with publish:
+                        with self.ledger.writer(self.account,self.generation) as conn:
+                            conn.execute("UPDATE stream_state SET last_rx=?,state='SYNCING' WHERE account=?",
+                                         (uuid.uuid4().hex,self.account))
+                        frames.put_nowait(frame)
             except Exception:
                 failed.set()
                 ws.close()
@@ -132,7 +140,16 @@ class OrderStream:
                     # on an incomplete scan or a perpetually growing backlog.
                     for _ in range(3):
                         if failed.is_set():raise SafetyError('STREAM_DISCONNECTED_OR_OVERFLOW')
-                        ok=self.synchronize()
+                        token=self.ledger.owner.set(self.generation)
+                        try:
+                            try:
+                                ok=self.synchronize()
+                            except SafetyError as error:
+                                if str(error) != 'STALE_WATERMARK':
+                                    raise
+                                ok=False
+                        finally:
+                            self.ledger.owner.reset(token)
                         count=0
                         while not frames.empty() and count<self.queue_size:
                             queued=frames.get_nowait()
@@ -141,8 +158,10 @@ class OrderStream:
                             count+=1
                         if failed.is_set():raise SafetyError('STREAM_DISCONNECTED_OR_OVERFLOW')
                         if count==0:
-                            self._state('READY' if ok else 'SYNCING')
-                            break
+                            with publish:
+                                if frames.empty() and not failed.is_set():
+                                    self._state('READY' if ok else 'SYNCING')
+                                    break
                     else:
                         self._state('SYNCING')
                     # Heartbeat remains independent of incoming market/order volume.

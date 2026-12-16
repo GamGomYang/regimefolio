@@ -6,6 +6,7 @@ Cash statements are imported with provenance; buying power is never treated as c
 from __future__ import annotations
 from contextlib import contextmanager, closing, nullcontext
 from decimal import Decimal
+from contextvars import ContextVar
 import hashlib
 import json
 import sqlite3
@@ -19,6 +20,7 @@ from broker.security import private_database
 TERMINAL = {'FILLED', 'CANCELED', 'REJECTED', 'REPLACED'}
 KNOWN = TERMINAL | {'PENDING', 'PARTIAL_FILLED', 'PENDING_CANCEL', 'PENDING_REPLACE', 'CANCEL_REJECTED', 'REPLACE_REJECTED'}
 SCHEMA = """
+CREATE TABLE IF NOT EXISTS scan_epoch(account TEXT PRIMARY KEY, scan_id TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS execution_schema(version INTEGER PRIMARY KEY);
 INSERT OR IGNORE INTO execution_schema VALUES(1);
 CREATE TABLE IF NOT EXISTS ledger_accounts(
@@ -98,6 +100,8 @@ def normalized(row, source):
 
 class Ledger:
     def __init__(self, path, *, clock=lambda: utc()):
+        self.owner = ContextVar('writer_owner', default=None)
+        self.scan = ContextVar('scan', default=None)
         self.path, self.clock = str(path), clock
         with closing(self.connect()) as conn:
             conn.executescript(SCHEMA)
@@ -110,6 +114,32 @@ class Ledger:
         conn.row_factory = sqlite3.Row
         conn.execute('PRAGMA foreign_keys=ON')
         return conn
+
+    @contextmanager
+    def writer(self, account, expected=None, *, admin=False):
+        owner = expected or self.owner.get()
+        context = self.scan.get()
+        scan = context[0] if context else None
+        with self.transaction() as conn:
+            def check():
+                row = conn.execute('SELECT * FROM stream_state WHERE account=?',(account,)).fetchone()
+                if row and row['state'] != 'DISCONNECTED':
+                    age = (self.now()-utc(row['updated_at'])).total_seconds()
+                    if admin or not owner or owner != row['generation'] or not 0 <= age < 90:
+                        raise SafetyError('STREAM_LEASE_LOST')
+                elif owner:
+                    raise SafetyError('STREAM_LEASE_LOST')
+                elif row:
+                    raise SafetyError('STREAM_LEASE_LOST')
+                if scan is not None:
+                    epoch = conn.execute('SELECT scan_id FROM scan_epoch WHERE account=?',(account,)).fetchone()
+                    if not epoch or epoch[0] != scan:
+                        raise SafetyError('STALE_SCAN')
+                    if (row['last_rx'] if row else None) != context[1]:
+                        raise SafetyError('STALE_WATERMARK')
+            check()
+            yield conn
+            check()
 
     @contextmanager
     def transaction(self):
@@ -185,7 +215,7 @@ class Ledger:
         with self.transaction() as conn:
             conn.execute('UPDATE ledger_accounts SET halted=1,checked_generation=-1 WHERE account=?',(account,))
 
-    def observe(self, account, raw, *, source='REST', observed_at=None, correction_evidence=None):
+    def observe(self, account, raw, *, source='REST', observed_at=None, correction_evidence=None, expected_generation=None):
         if source not in {'REST','WS'}:
             raise SafetyError('INVALID_OBSERVATION_SOURCE')
         if correction_evidence and (source!='REST' or not isinstance(correction_evidence,str)):
@@ -195,12 +225,27 @@ class Ledger:
             raise SafetyError('FUTURE_OBSERVATION')
         row=normalized(raw, source)
         digest=hashlib.sha256((canonical(row)+(str(correction_evidence) if correction_evidence else '')).encode()).hexdigest()
-        with self.transaction() as conn:
+        with self.writer(account, expected_generation) as conn:
             account_row=conn.execute('SELECT * FROM ledger_accounts WHERE account=?',(account,)).fetchone()
             if account_row is None:
                 raise SafetyError('UNKNOWN_LEDGER_ACCOUNT')
             previous=conn.execute('SELECT * FROM ledger_orders WHERE account=? AND order_id=?',(account,row['orderId'])).fetchone()
             duplicate=conn.execute('SELECT disposition FROM ledger_observations WHERE account=? AND order_id=? AND source=? AND digest=?',(account,row['orderId'],source,digest)).fetchone()
+            # Compare with the current projection before accepting a historical digest.
+            # An old REST page can be byte-for-byte identical while regressing fills.
+            if duplicate and previous and source == 'REST' and not correction_evidence:
+                current_q = amounts(json.loads(previous['payload']))[0]
+                if amounts(row)[0] < current_q:
+                    self._issue(conn,account,row['orderId'],'CUMULATIVE_REGRESSION')
+                    return 'CUMULATIVE_REGRESSION'
+                prior = json.loads(previous['payload'])
+                if any(row['execution'][k] is not None and prior['execution'][k] is not None
+                       and decimal(row['execution'][k],zero=True) < decimal(prior['execution'][k],zero=True)
+                       for k in ('filledAmount','commission','tax')):
+                    self._issue(conn,account,row['orderId'],'COST_CORRECTION_REQUIRED')
+                    # Keep the journal deduplication result. The unresolved issue
+                    # fences reconciliation and intent projection independently.
+                    return 'DUPLICATE'
             if duplicate:
                 return 'DUPLICATE'
             if correction_evidence and conn.execute('SELECT 1 FROM ledger_observations WHERE account=? AND order_id=? AND correction_evidence=?',(account,row['orderId'],str(correction_evidence))).fetchone():raise SafetyError('CORRECTION_EVIDENCE_CONFLICT')
@@ -217,8 +262,10 @@ class Ledger:
                 q,amount,fee,tax=amounts(row)
                 if q<old_q:
                     disposition='CUMULATIVE_REGRESSION'
-                elif q==old_q and (amount<old_amount or (row['execution']['commission'] is not None and fee<old_fee) or (row['execution']['tax'] is not None and tax<old_tax)):
+                elif ((row['execution']['filledAmount'] is not None and amount<old_amount) or (row['execution']['commission'] is not None and fee<old_fee) or (row['execution']['tax'] is not None and tax<old_tax)):
                     disposition='COST_CORRECTION_REQUIRED'
+                if any(old[k]!=row[k] for k in ('symbol','side','currency','quantity','orderedAt')):
+                    disposition='ORDER_IDENTITY_CONFLICT'
                 if correction_evidence and source=='REST' and disposition in {'CUMULATIVE_REGRESSION','COST_CORRECTION_REQUIRED'}:
                     disposition='APPLIED'
                 # Unknown cost/time is not zero. Preserve REST facts in WS snapshots.
@@ -260,12 +307,12 @@ class Ledger:
                              (self.now().isoformat(),str(correction_evidence),account,row['orderId']))
             return disposition
 
-    def bind(self,account,order_id,*,role='TRADE',parent=None,semantics=None,evidence=None):
+    def bind(self,account,order_id,*,role='TRADE',parent=None,semantics=None,evidence=None,expected_generation=None):
         if role not in {'TRADE','OPERATION'} or semantics not in {None,'INDEPENDENT','CARRY_FORWARD'}:
             raise SafetyError('INVALID_ORDER_RELATION')
         if semantics and (not parent or not evidence):
             raise SafetyError('REPLACEMENT_CONTRACT_REQUIRED')
-        with self.transaction() as conn:
+        with self.writer(account, expected_generation) as conn:
             old=conn.execute('SELECT * FROM ledger_links WHERE account=? AND order_id=?',(account,order_id)).fetchone()
             values=(account,order_id,role,parent,semantics,evidence)
             if old and tuple(old)!=values: raise SafetyError('ORDER_RELATION_CONFLICT')
@@ -295,7 +342,7 @@ class Ledger:
         if kind in {'WITHDRAWAL','FEE'} and (not cash or any(signed(v)>=0 for v in cash.values()) or quantities): raise SafetyError('INVALID_DEBIT')
         if kind=='FX' and (set(cash)!={'USD','KRW'} or signed(cash['USD'])*signed(cash['KRW'])>=0 or quantities): raise SafetyError('FX_REQUIRES_TWO_OPPOSITE_LEGS')
         payload={'kind':kind,'effective_at':at.isoformat(),'source':source,'cash':cash,'holdings':quantities,'replaces':replaces}
-        with self.transaction() as conn:
+        with self.writer(account, admin=True) as conn:
             baseline=conn.execute('SELECT cutover FROM ledger_accounts WHERE account=?',(account,)).fetchone()
             if not baseline or at<=utc(baseline['cutover']): raise SafetyError('MOVEMENT_BEFORE_BASELINE')
             old=conn.execute('SELECT payload FROM ledger_movements WHERE account=? AND movement_id=?',(account,movement_id)).fetchone()
@@ -314,7 +361,7 @@ class Ledger:
     def confirm_settlement(self,account,reference,*,confirmed_at,source):
         at=utc(confirmed_at)
         if not source or at>self.now():raise SafetyError('SETTLEMENT_EVIDENCE_REQUIRED')
-        with self.transaction() as conn:
+        with self.writer(account, admin=True) as conn:
             if reference.startswith('baseline:'):
                 base=conn.execute('SELECT baseline FROM ledger_accounts WHERE account=?',(account,)).fetchone()
                 try: entry=json.loads(base[0])['unsettled'][int(reference.split(':')[1])]
@@ -393,7 +440,7 @@ class Ledger:
 
     def rebuild_projection(self,account):
         """Rebuild materialized orders from the immutable accepted journal and seeds."""
-        with self.transaction() as conn:
+        with self.writer(account, admin=True) as conn:
             account_row=conn.execute('SELECT cutover FROM ledger_accounts WHERE account=?',(account,)).fetchone()
             if not account_row:raise SafetyError('UNKNOWN_LEDGER_ACCOUNT')
             seeds={r['order_id']:json.loads(r['payload']) for r in conn.execute('SELECT * FROM ledger_baseline_orders WHERE account=?',(account,))}
@@ -415,24 +462,27 @@ class Ledger:
             return self._balances(conn,account,as_of or self.now())
 
     def reconcile(self,account, *, holdings, settled, unsettled, observed_at, source):
+        with self.writer(account) as conn:
+            return self._reconcile_locked(conn, account, holdings=holdings, settled=settled,
+                                          unsettled=unsettled, observed_at=observed_at, source=source)
+
+    def _reconcile_locked(self,conn,account, *, holdings, settled, unsettled, observed_at, source):
         if not source: raise SafetyError('CASH_PROVENANCE_REQUIRED')
         fresh(observed_at,self.now(),30)
         actual_h=self._holdings(holdings); actual_s=self._cash(settled); actual_u=self._cash(unsettled)
         # Explicit zeros required: omitting a currency is not evidence of zero balance.
         if set(actual_s)!={'USD','KRW'} or set(actual_u)!={'USD','KRW'}:
             raise SafetyError('COMPLETE_CURRENCY_BALANCES_REQUIRED')
-        with self.transaction() as conn:
-            expected=self._balances(conn,account,observed_at)
-            issues=conn.execute("SELECT 1 FROM ledger_issues WHERE account=? AND resolved_at IS NULL AND code!='BALANCE_MISMATCH'",(account,)).fetchone()
-            match=expected['complete'] and not issues and {k:Decimal(v) for k,v in expected['holdings'].items()}=={k:Decimal(v) for k,v in actual_h.items()}
-            for field,actual in [('settled',actual_s),('unsettled',actual_u)]:
-                match=match and all(Decimal(expected[field][c])==Decimal(actual[c]) for c in ('USD','KRW'))
-            if match:
-                conn.execute('UPDATE ledger_accounts SET checked_generation=generation,checked_at=?,checked_cash=? WHERE account=?',(utc(observed_at).isoformat(),canonical({'source':source,'settled':actual_s,'unsettled':actual_u}),account))
-                conn.execute("UPDATE ledger_issues SET resolved_at=? WHERE account=? AND code='BALANCE_MISMATCH' AND resolved_at IS NULL",(self.now().isoformat(),account))
-            else: self._issue(conn,account,None,'BALANCE_MISMATCH')
-            return bool(match)
-
+        expected=self._balances(conn,account,observed_at)
+        issues=conn.execute("SELECT 1 FROM ledger_issues WHERE account=? AND resolved_at IS NULL AND code!='BALANCE_MISMATCH'",(account,)).fetchone()
+        match=expected['complete'] and not issues and {k:Decimal(v) for k,v in expected['holdings'].items()}=={k:Decimal(v) for k,v in actual_h.items()}
+        for field,actual in [('settled',actual_s),('unsettled',actual_u)]:
+            match=match and all(Decimal(expected[field][c])==Decimal(actual[c]) for c in ('USD','KRW'))
+        if match:
+            conn.execute('UPDATE ledger_accounts SET checked_generation=generation,checked_at=?,checked_cash=? WHERE account=?',(utc(observed_at).isoformat(),canonical({'source':source,'settled':actual_s,'unsettled':actual_u}),account))
+            conn.execute("UPDATE ledger_issues SET resolved_at=? WHERE account=? AND code='BALANCE_MISMATCH' AND resolved_at IS NULL",(self.now().isoformat(),account))
+        else: self._issue(conn,account,None,'BALANCE_MISMATCH')
+        return bool(match)
     def ready(self,account,conn=None):
         if conn is None:
             with self.transaction() as own: return self.ready(account,own)

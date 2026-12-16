@@ -31,6 +31,8 @@ class NoRedirect(HTTPRedirectHandler):
 
 
 def transport(method, path, headers, body):
+    if method != "GET" and (method, path) != ("POST", "/oauth2/token"):
+        raise BrokerError("LIVE_ORDER_TRANSPORT_DISABLED")
     # Host is fixed; redirects cannot carry Authorization to another origin.
     opener = build_opener(NoRedirect(), HTTPSHandler(context=ssl.create_default_context()))
     request = Request(BASE + path, data=body, headers=headers, method=method)
@@ -124,7 +126,7 @@ class TossClient:
         return rows
 
     def prices(self, symbols):
-        if not symbols or len(symbols) > 200 or any(not SYMBOL.fullmatch(s) for s in symbols):
+        if not symbols or len(set(symbols)) != len(symbols) or len(symbols) > 200 or any(not SYMBOL.fullmatch(s) for s in symbols):
             raise BrokerError("INVALID_SYMBOL")
         rows = self._get("/api/v1/prices", {"symbols": ",".join(symbols)})
         try:
@@ -132,6 +134,7 @@ class TossClient:
                 raise ValueError
             for row in rows:
                 decimal(row["lastPrice"])
+                if row["timestamp"] is None: raise ValueError
                 utc(row["timestamp"])
                 if row["currency"] not in {"USD", "KRW"}:
                     raise ValueError
@@ -223,6 +226,8 @@ class TossClient:
 
     def _write(self, path, payload):
         if not self.allow_orders:
+            raise BrokerError("LIVE_ORDER_TRANSPORT_DISABLED")
+        if self._send is transport:
             raise BrokerError("LIVE_ORDER_TRANSPORT_DISABLED")
         if not self.account:
             raise BrokerError("ACCOUNT_REQUIRED")

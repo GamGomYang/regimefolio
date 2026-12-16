@@ -1,0 +1,480 @@
+[
+  {
+    "test_id": "T01",
+    "invariant_id": [
+      "INV-11"
+    ],
+    "status": "BLOCKED",
+    "test_nodes": [
+      "tests/test_execution_crash_concurrency.py::test_100_rounds_four_processes_no_duplicate_orders"
+    ],
+    "junit_sha256": "f8d3bef4bfa040e1cf2dd252db7878663230d655ed3a2800ae9ac9b5761dabb5",
+    "command": ".venv/bin/python -m pytest -q tests --tb=short --disable-warnings --junitxml=../final.xml",
+    "run_result": "230 passed in report, listed nodes passed",
+    "verified_scope": "targeted synthetic case only",
+    "remaining_constraint": "full independent oracle and manifest criteria not implemented"
+  },
+  {
+    "test_id": "T02",
+    "invariant_id": [
+      "INV-11"
+    ],
+    "status": "NOT_IMPLEMENTED",
+    "test_nodes": [],
+    "junit_sha256": "f8d3bef4bfa040e1cf2dd252db7878663230d655ed3a2800ae9ac9b5761dabb5",
+    "command": ".venv/bin/python -m pytest -q tests --tb=short --disable-warnings --junitxml=../final.xml",
+    "run_result": "not run as specified",
+    "verified_scope": "none",
+    "remaining_constraint": "full independent oracle and manifest criteria not implemented"
+  },
+  {
+    "test_id": "T03",
+    "invariant_id": [
+      "INV-11"
+    ],
+    "status": "NOT_IMPLEMENTED",
+    "test_nodes": [],
+    "junit_sha256": "f8d3bef4bfa040e1cf2dd252db7878663230d655ed3a2800ae9ac9b5761dabb5",
+    "command": ".venv/bin/python -m pytest -q tests --tb=short --disable-warnings --junitxml=../final.xml",
+    "run_result": "not run as specified",
+    "verified_scope": "none",
+    "remaining_constraint": "full independent oracle and manifest criteria not implemented"
+  },
+  {
+    "test_id": "T04",
+    "invariant_id": [
+      "INV-07",
+      "INV-11"
+    ],
+    "status": "NOT_IMPLEMENTED",
+    "test_nodes": [],
+    "junit_sha256": "f8d3bef4bfa040e1cf2dd252db7878663230d655ed3a2800ae9ac9b5761dabb5",
+    "command": ".venv/bin/python -m pytest -q tests --tb=short --disable-warnings --junitxml=../final.xml",
+    "run_result": "not run as specified",
+    "verified_scope": "none",
+    "remaining_constraint": "full independent oracle and manifest criteria not implemented"
+  },
+  {
+    "test_id": "T05",
+    "invariant_id": [
+      "INV-11"
+    ],
+    "status": "NOT_IMPLEMENTED",
+    "test_nodes": [],
+    "junit_sha256": "f8d3bef4bfa040e1cf2dd252db7878663230d655ed3a2800ae9ac9b5761dabb5",
+    "command": ".venv/bin/python -m pytest -q tests --tb=short --disable-warnings --junitxml=../final.xml",
+    "run_result": "not run as specified",
+    "verified_scope": "none",
+    "remaining_constraint": "full independent oracle and manifest criteria not implemented"
+  },
+  {
+    "test_id": "T06",
+    "invariant_id": [
+      "INV-05",
+      "INV-12"
+    ],
+    "status": "NOT_IMPLEMENTED",
+    "test_nodes": [],
+    "junit_sha256": "f8d3bef4bfa040e1cf2dd252db7878663230d655ed3a2800ae9ac9b5761dabb5",
+    "command": ".venv/bin/python -m pytest -q tests --tb=short --disable-warnings --junitxml=../final.xml",
+    "run_result": "not run as specified",
+    "verified_scope": "none",
+    "remaining_constraint": "full independent oracle and manifest criteria not implemented"
+  },
+  {
+    "test_id": "T07",
+    "invariant_id": [
+      "INV-11",
+      "INV-12"
+    ],
+    "status": "BLOCKED",
+    "test_nodes": [
+      "tests/test_target_guard.py::test_exact_target_and_excess_or_reverse",
+      "tests/test_target_guard.py::test_quantity_cap_independent_of_cash_limit",
+      "tests/test_verification_p0.py::test_t07_missing_valuation[CREATE]",
+      "tests/test_verification_p0.py::test_t07_missing_valuation[MODIFY]"
+    ],
+    "junit_sha256": "f8d3bef4bfa040e1cf2dd252db7878663230d655ed3a2800ae9ac9b5761dabb5",
+    "command": ".venv/bin/python -m pytest -q tests --tb=short --disable-warnings --junitxml=../final.xml",
+    "run_result": "230 passed in report, listed nodes passed",
+    "verified_scope": "targeted synthetic case only",
+    "remaining_constraint": "full independent oracle and manifest criteria not implemented"
+  },
+  {
+    "test_id": "T08",
+    "invariant_id": [
+      "INV-07",
+      "INV-08"
+    ],
+    "status": "BLOCKED",
+    "test_nodes": [],
+    "junit_sha256": "f8d3bef4bfa040e1cf2dd252db7878663230d655ed3a2800ae9ac9b5761dabb5",
+    "command": ".venv/bin/python -m pytest -q tests --tb=short --disable-warnings --junitxml=../final.xml",
+    "run_result": "not run as specified",
+    "verified_scope": "none",
+    "remaining_constraint": "AsyncAPI original and token issuer contract unavailable"
+  },
+  {
+    "test_id": "T09",
+    "invariant_id": [
+      "INV-07",
+      "INV-12"
+    ],
+    "status": "BLOCKED",
+    "test_nodes": [
+      "tests/test_verification_p0.py::test_t09_missing_observation_time_is_rejected",
+      "tests/test_toss_client.py::test_quote_field_rejection[change0]",
+      "tests/test_toss_client.py::test_quote_field_rejection[change1]",
+      "tests/test_toss_client.py::test_quote_field_rejection[change2]"
+    ],
+    "junit_sha256": "f8d3bef4bfa040e1cf2dd252db7878663230d655ed3a2800ae9ac9b5761dabb5",
+    "command": ".venv/bin/python -m pytest -q tests --tb=short --disable-warnings --junitxml=../final.xml",
+    "run_result": "230 passed in report, listed nodes passed",
+    "verified_scope": "targeted synthetic case only",
+    "remaining_constraint": "full independent oracle and manifest criteria not implemented"
+  },
+  {
+    "test_id": "T10",
+    "invariant_id": [
+      "INV-05",
+      "INV-08"
+    ],
+    "status": "NOT_IMPLEMENTED",
+    "test_nodes": [],
+    "junit_sha256": "f8d3bef4bfa040e1cf2dd252db7878663230d655ed3a2800ae9ac9b5761dabb5",
+    "command": ".venv/bin/python -m pytest -q tests --tb=short --disable-warnings --junitxml=../final.xml",
+    "run_result": "not run as specified",
+    "verified_scope": "none",
+    "remaining_constraint": "full independent oracle and manifest criteria not implemented"
+  },
+  {
+    "test_id": "T11",
+    "invariant_id": [
+      "INV-01",
+      "INV-10"
+    ],
+    "status": "NOT_IMPLEMENTED",
+    "test_nodes": [],
+    "junit_sha256": "f8d3bef4bfa040e1cf2dd252db7878663230d655ed3a2800ae9ac9b5761dabb5",
+    "command": ".venv/bin/python -m pytest -q tests --tb=short --disable-warnings --junitxml=../final.xml",
+    "run_result": "not run as specified",
+    "verified_scope": "none",
+    "remaining_constraint": "full independent oracle and manifest criteria not implemented"
+  },
+  {
+    "test_id": "T12",
+    "invariant_id": [
+      "INV-04",
+      "INV-08"
+    ],
+    "status": "BLOCKED",
+    "test_nodes": [],
+    "junit_sha256": "f8d3bef4bfa040e1cf2dd252db7878663230d655ed3a2800ae9ac9b5761dabb5",
+    "command": ".venv/bin/python -m pytest -q tests --tb=short --disable-warnings --junitxml=../final.xml",
+    "run_result": "not run as specified",
+    "verified_scope": "none",
+    "remaining_constraint": "AsyncAPI original unavailable"
+  },
+  {
+    "test_id": "T13",
+    "invariant_id": [
+      "INV-02",
+      "INV-03",
+      "INV-04"
+    ],
+    "status": "BLOCKED",
+    "test_nodes": [
+      "tests/test_verification_p0.py::test_t13_old_rest_digest_after_progress_blocks",
+      "tests/test_reference_model.py::test_seeded_cumulative_book_vs_independent_fraction_model",
+      "tests/test_reference_model.py::test_amount_regression_with_progress",
+      "tests/test_reference_model.py::test_replayed_fee_requires_dispute",
+      "tests/test_reference_model.py::test_independent_two_orders_settlement_fx"
+    ],
+    "junit_sha256": "f8d3bef4bfa040e1cf2dd252db7878663230d655ed3a2800ae9ac9b5761dabb5",
+    "command": ".venv/bin/python -m pytest -q tests --tb=short --disable-warnings --junitxml=../final.xml",
+    "run_result": "230 passed in report, listed nodes passed",
+    "verified_scope": "targeted synthetic case only",
+    "remaining_constraint": "full independent oracle and manifest criteria not implemented"
+  },
+  {
+    "test_id": "T14",
+    "invariant_id": [
+      "INV-03",
+      "INV-04",
+      "INV-05"
+    ],
+    "status": "NOT_IMPLEMENTED",
+    "test_nodes": [],
+    "junit_sha256": "f8d3bef4bfa040e1cf2dd252db7878663230d655ed3a2800ae9ac9b5761dabb5",
+    "command": ".venv/bin/python -m pytest -q tests --tb=short --disable-warnings --junitxml=../final.xml",
+    "run_result": "not run as specified",
+    "verified_scope": "none",
+    "remaining_constraint": "full independent oracle and manifest criteria not implemented"
+  },
+  {
+    "test_id": "T15",
+    "invariant_id": [
+      "INV-05",
+      "INV-06",
+      "INV-07"
+    ],
+    "status": "BLOCKED",
+    "test_nodes": [],
+    "junit_sha256": "f8d3bef4bfa040e1cf2dd252db7878663230d655ed3a2800ae9ac9b5761dabb5",
+    "command": ".venv/bin/python -m pytest -q tests --tb=short --disable-warnings --junitxml=../final.xml",
+    "run_result": "not run as specified",
+    "verified_scope": "none",
+    "remaining_constraint": "independent currency balances unavailable"
+  },
+  {
+    "test_id": "T16",
+    "invariant_id": [
+      "INV-05",
+      "INV-06"
+    ],
+    "status": "BLOCKED",
+    "test_nodes": [
+      "tests/test_verification_transactions.py::test_t16_short_page_with_next_cursor_and_cash_direction"
+    ],
+    "junit_sha256": "f8d3bef4bfa040e1cf2dd252db7878663230d655ed3a2800ae9ac9b5761dabb5",
+    "command": ".venv/bin/python -m pytest -q tests --tb=short --disable-warnings --junitxml=../final.xml",
+    "run_result": "230 passed in report, listed nodes passed",
+    "verified_scope": "targeted synthetic case only",
+    "remaining_constraint": "stable transaction ID and independent balance unavailable"
+  },
+  {
+    "test_id": "T17",
+    "invariant_id": [
+      "INV-05",
+      "INV-12"
+    ],
+    "status": "BLOCKED",
+    "test_nodes": [
+      "tests/test_target_guard.py::test_exact_floor_and_tick",
+      "tests/test_target_guard.py::test_reserved_limit_and_unsettled",
+      "tests/test_target_guard.py::test_reverse_with_sellable"
+    ],
+    "junit_sha256": "f8d3bef4bfa040e1cf2dd252db7878663230d655ed3a2800ae9ac9b5761dabb5",
+    "command": ".venv/bin/python -m pytest -q tests --tb=short --disable-warnings --junitxml=../final.xml",
+    "run_result": "230 passed in report, listed nodes passed",
+    "verified_scope": "targeted synthetic case only",
+    "remaining_constraint": "full independent oracle and manifest criteria not implemented"
+  },
+  {
+    "test_id": "T18",
+    "invariant_id": [
+      "INV-07",
+      "INV-08",
+      "INV-09"
+    ],
+    "status": "BLOCKED",
+    "test_nodes": [
+      "tests/test_verification_p0.py::test_t18_halt_before_dispatch_sends_nothing",
+      "tests/test_verification_p0.py::test_t18_dispatch_right_cannot_be_consumed_twice",
+      "tests/test_verification_p0.py::test_t18_old_plan_after_rescan",
+      "tests/test_verification_p0.py::test_t18_revised_plan"
+    ],
+    "junit_sha256": "f8d3bef4bfa040e1cf2dd252db7878663230d655ed3a2800ae9ac9b5761dabb5",
+    "command": ".venv/bin/python -m pytest -q tests --tb=short --disable-warnings --junitxml=../final.xml",
+    "run_result": "230 passed in report, listed nodes passed",
+    "verified_scope": "targeted synthetic case only",
+    "remaining_constraint": "full independent oracle and manifest criteria not implemented"
+  },
+  {
+    "test_id": "T19",
+    "invariant_id": [
+      "INV-07",
+      "INV-08",
+      "INV-11"
+    ],
+    "status": "BLOCKED",
+    "test_nodes": [
+      "tests/test_verification_p0.py::test_t19_changed_epoch_aborts"
+    ],
+    "junit_sha256": "f8d3bef4bfa040e1cf2dd252db7878663230d655ed3a2800ae9ac9b5761dabb5",
+    "command": ".venv/bin/python -m pytest -q tests --tb=short --disable-warnings --junitxml=../final.xml",
+    "run_result": "230 passed in report, listed nodes passed",
+    "verified_scope": "targeted synthetic case only",
+    "remaining_constraint": "full independent oracle and manifest criteria not implemented"
+  },
+  {
+    "test_id": "T20",
+    "invariant_id": [
+      "INV-04",
+      "INV-08",
+      "INV-10"
+    ],
+    "status": "BLOCKED",
+    "test_nodes": [
+      "tests/test_verification_p0.py::test_t20_abort_cancel_is_not_unknown"
+    ],
+    "junit_sha256": "f8d3bef4bfa040e1cf2dd252db7878663230d655ed3a2800ae9ac9b5761dabb5",
+    "command": ".venv/bin/python -m pytest -q tests --tb=short --disable-warnings --junitxml=../final.xml",
+    "run_result": "230 passed in report, listed nodes passed",
+    "verified_scope": "targeted synthetic case only",
+    "remaining_constraint": "full independent oracle and manifest criteria not implemented"
+  },
+  {
+    "test_id": "T21",
+    "invariant_id": [
+      "INV-01",
+      "INV-10",
+      "INV-11"
+    ],
+    "status": "BLOCKED",
+    "test_nodes": [
+      "tests/test_verification_p0.py::test_t21_foreign_operation_rejected_before_broker_query",
+      "tests/test_verification_p0.py::test_t21_local_receipt_without_external_verifier_stays_unknown",
+      "tests/test_verification_p0.py::test_t21_unauthenticated_mode_cannot_recover"
+    ],
+    "junit_sha256": "f8d3bef4bfa040e1cf2dd252db7878663230d655ed3a2800ae9ac9b5761dabb5",
+    "command": ".venv/bin/python -m pytest -q tests --tb=short --disable-warnings --junitxml=../final.xml",
+    "run_result": "230 passed in report, listed nodes passed",
+    "verified_scope": "targeted synthetic case only",
+    "remaining_constraint": "production receipt authentication unavailable"
+  },
+  {
+    "test_id": "T22",
+    "invariant_id": [
+      "INV-08",
+      "INV-09"
+    ],
+    "status": "BLOCKED",
+    "test_nodes": [
+      "tests/test_verification_p0.py::test_t22_old_stream_owner_cannot_change_ledger",
+      "tests/test_verification_p0.py::test_t22_expiry_at_commit_rolls_back",
+      "tests/test_verification_p0.py::test_t22_admin_during_stream_rejected",
+      "tests/test_verification_p0.py::test_t22_expired_without_successor"
+    ],
+    "junit_sha256": "f8d3bef4bfa040e1cf2dd252db7878663230d655ed3a2800ae9ac9b5761dabb5",
+    "command": ".venv/bin/python -m pytest -q tests --tb=short --disable-warnings --junitxml=../final.xml",
+    "run_result": "230 passed in report, listed nodes passed",
+    "verified_scope": "targeted synthetic case only",
+    "remaining_constraint": "full independent oracle and manifest criteria not implemented"
+  },
+  {
+    "test_id": "T23",
+    "invariant_id": [
+      "INV-01",
+      "INV-09",
+      "INV-10"
+    ],
+    "status": "BLOCKED",
+    "test_nodes": [
+      "tests/test_execution_crash_concurrency.py::test_restart_at_durable_boundaries[before_dispatch]",
+      "tests/test_execution_crash_concurrency.py::test_restart_at_durable_boundaries[before_send]",
+      "tests/test_execution_crash_concurrency.py::test_restart_at_durable_boundaries[after_remote]",
+      "tests/test_execution_crash_concurrency.py::test_restart_at_durable_boundaries[after_ack]"
+    ],
+    "junit_sha256": "f8d3bef4bfa040e1cf2dd252db7878663230d655ed3a2800ae9ac9b5761dabb5",
+    "command": ".venv/bin/python -m pytest -q tests --tb=short --disable-warnings --junitxml=../final.xml",
+    "run_result": "230 passed in report, listed nodes passed",
+    "verified_scope": "targeted synthetic case only",
+    "remaining_constraint": "full independent oracle and manifest criteria not implemented"
+  },
+  {
+    "test_id": "T24",
+    "invariant_id": [
+      "INV-05",
+      "INV-08",
+      "INV-09"
+    ],
+    "status": "NOT_IMPLEMENTED",
+    "test_nodes": [],
+    "junit_sha256": "f8d3bef4bfa040e1cf2dd252db7878663230d655ed3a2800ae9ac9b5761dabb5",
+    "command": ".venv/bin/python -m pytest -q tests --tb=short --disable-warnings --junitxml=../final.xml",
+    "run_result": "not run as specified",
+    "verified_scope": "none",
+    "remaining_constraint": "full independent oracle and manifest criteria not implemented"
+  },
+  {
+    "test_id": "T25",
+    "invariant_id": [
+      "INV-05",
+      "INV-07",
+      "INV-08"
+    ],
+    "status": "BLOCKED",
+    "test_nodes": [
+      "tests/test_verification_p0.py::test_t25_failed_power_scan_invalidates_previous_snapshot",
+      "tests/test_verification_p0.py::test_t25_superseded_scan",
+      "tests/test_verification_p0.py::test_t25_fill_before_publish",
+      "tests/test_verification_p0.py::test_t25_watermark_change"
+    ],
+    "junit_sha256": "f8d3bef4bfa040e1cf2dd252db7878663230d655ed3a2800ae9ac9b5761dabb5",
+    "command": ".venv/bin/python -m pytest -q tests --tb=short --disable-warnings --junitxml=../final.xml",
+    "run_result": "230 passed in report, listed nodes passed",
+    "verified_scope": "targeted synthetic case only",
+    "remaining_constraint": "full independent oracle and manifest criteria not implemented"
+  },
+  {
+    "test_id": "T26",
+    "invariant_id": [
+      "INV-08",
+      "INV-09",
+      "INV-11"
+    ],
+    "status": "NOT_IMPLEMENTED",
+    "test_nodes": [],
+    "junit_sha256": "f8d3bef4bfa040e1cf2dd252db7878663230d655ed3a2800ae9ac9b5761dabb5",
+    "command": ".venv/bin/python -m pytest -q tests --tb=short --disable-warnings --junitxml=../final.xml",
+    "run_result": "not run as specified",
+    "verified_scope": "none",
+    "remaining_constraint": "full independent oracle and manifest criteria not implemented"
+  },
+  {
+    "test_id": "T27",
+    "invariant_id": [
+      "INV-05",
+      "INV-06",
+      "INV-07"
+    ],
+    "status": "BLOCKED",
+    "test_nodes": [],
+    "junit_sha256": "f8d3bef4bfa040e1cf2dd252db7878663230d655ed3a2800ae9ac9b5761dabb5",
+    "command": ".venv/bin/python -m pytest -q tests --tb=short --disable-warnings --junitxml=../final.xml",
+    "run_result": "not run as specified",
+    "verified_scope": "none",
+    "remaining_constraint": "separate approval and real independent statement required"
+  },
+  {
+    "test_id": "T28",
+    "invariant_id": [
+      "INV-05",
+      "INV-07",
+      "INV-11",
+      "INV-12"
+    ],
+    "status": "BLOCKED",
+    "test_nodes": [],
+    "junit_sha256": "f8d3bef4bfa040e1cf2dd252db7878663230d655ed3a2800ae9ac9b5761dabb5",
+    "command": ".venv/bin/python -m pytest -q tests --tb=short --disable-warnings --junitxml=../final.xml",
+    "run_result": "not run as specified",
+    "verified_scope": "none",
+    "remaining_constraint": "approved observations and G7 required"
+  },
+  {
+    "test_id": "T29",
+    "invariant_id": [
+      "INV-01",
+      "INV-02",
+      "INV-03",
+      "INV-04",
+      "INV-05",
+      "INV-06",
+      "INV-07",
+      "INV-08",
+      "INV-09",
+      "INV-10",
+      "INV-11",
+      "INV-12"
+    ],
+    "status": "BLOCKED",
+    "test_nodes": [],
+    "junit_sha256": "f8d3bef4bfa040e1cf2dd252db7878663230d655ed3a2800ae9ac9b5761dabb5",
+    "command": ".venv/bin/python -m pytest -q tests --tb=short --disable-warnings --junitxml=../final.xml",
+    "run_result": "not run as specified",
+    "verified_scope": "none",
+    "remaining_constraint": "written approval and G8 required"
+  }
+]

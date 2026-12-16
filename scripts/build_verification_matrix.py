@@ -1,0 +1,73 @@
+"""Join the audit manifest to recorded offline test coverage; no gate promotion."""
+import argparse
+import hashlib
+import json
+from collections import Counter
+from xml.etree import ElementTree
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+audit = json.loads((ROOT/'docs/verification/test-matrix.json').read_text())
+nodes = {
+    'T01':['tests/test_execution_crash_concurrency.py::test_100_rounds_four_processes_no_duplicate_orders'],
+    'T07':['tests/test_target_guard.py::test_exact_target_and_excess_or_reverse','tests/test_target_guard.py::test_quantity_cap_independent_of_cash_limit'],
+    'T09':['tests/test_verification_p0.py::test_t09_missing_observation_time_is_rejected'],
+    'T13':['tests/test_verification_p0.py::test_t13_old_rest_digest_after_progress_blocks','tests/test_reference_model.py::test_seeded_cumulative_book_vs_independent_fraction_model'],
+    'T16':['tests/test_verification_transactions.py::test_t16_short_page_with_next_cursor_and_cash_direction'],
+    'T18':['tests/test_verification_p0.py::test_t18_halt_before_dispatch_sends_nothing','tests/test_verification_p0.py::test_t18_dispatch_right_cannot_be_consumed_twice'],
+    'T21':['tests/test_verification_p0.py::test_t21_foreign_operation_rejected_before_broker_query','tests/test_verification_p0.py::test_t21_local_receipt_without_external_verifier_stays_unknown'],
+    'T22':['tests/test_verification_p0.py::test_t22_old_stream_owner_cannot_change_ledger'],
+    'T23':['tests/test_execution_crash_concurrency.py::test_restart_at_durable_boundaries['+stage+']'
+           for stage in ('before_dispatch','before_send','after_remote','after_ack')],
+    'T25':['tests/test_verification_p0.py::test_t25_failed_power_scan_invalidates_previous_snapshot'],
+}
+def add(key,module,*tests):
+    nodes.setdefault(key,[]).extend('tests/test_'+module+'.py::test_'+t for t in tests)
+
+
+add('T07','verification_p0','t07_missing_valuation[CREATE]','t07_missing_valuation[MODIFY]')
+add('T09','toss_client',*[f'quote_field_rejection[change{i}]' for i in range(3)])
+add('T13','reference_model','amount_regression_with_progress','replayed_fee_requires_dispute','independent_two_orders_settlement_fx')
+add('T17','target_guard','exact_floor_and_tick','reserved_limit_and_unsettled','reverse_with_sellable')
+add('T18','verification_p0','t18_old_plan_after_rescan','t18_revised_plan')
+add('T19','verification_p0','t19_changed_epoch_aborts')
+add('T20','verification_p0','t20_abort_cancel_is_not_unknown')
+add('T21','verification_p0','t21_unauthenticated_mode_cannot_recover')
+add('T22','verification_p0','t22_expiry_at_commit_rolls_back','t22_admin_during_stream_rejected','t22_expired_without_successor')
+add('T25','verification_p0','t25_superseded_scan','t25_fill_before_publish','t25_watermark_change')
+
+parser = argparse.ArgumentParser()
+parser.add_argument('--junit',type=Path,required=True)
+report = parser.parse_args().junit.read_bytes()
+cases = ElementTree.fromstring(report).findall('.//testcase')
+seen = Counter()
+passed = set()
+for case in cases:
+    node = case.attrib['classname'].replace('.','/')+'.py::'+case.attrib['name']
+    seen[node] += 1
+    if all(case.find(tag) is None for tag in ('failure','error','skipped')):
+        passed.add(node)
+invalid = sorted(n for group in nodes.values() for n in group if seen[n]!=1 or n not in passed)
+if invalid or len(cases)!=len(passed):
+    raise SystemExit('Incomplete, duplicate or unsuccessful JUnit evidence '+str(invalid))
+external = {'T08':'AsyncAPI original and token issuer contract unavailable',
+            'T12':'AsyncAPI original unavailable',
+            'T15':'independent currency balances unavailable',
+            'T16':'stable transaction ID and independent balance unavailable',
+            'T21':'production receipt authentication unavailable',
+            'T27':'separate approval and real independent statement required',
+            'T28':'approved observations and G7 required',
+            'T29':'written approval and G8 required'}
+partial = set(nodes)
+rows = []
+for item in audit:
+    key = item['test_id']
+    status = 'BLOCKED' if key in external or key in partial else 'NOT_IMPLEMENTED'
+    rows.append({'test_id':key,'invariant_id':item['invariant_id'],
+                 'status':status,'test_nodes':nodes.get(key,[]),
+                 'junit_sha256':hashlib.sha256(report).hexdigest(),
+                 'command':'.venv/bin/python -m pytest -q tests --tb=short --disable-warnings --junitxml=../final.xml',
+                 'run_result':f'{len(passed)} passed in report, listed nodes passed' if key in nodes else 'not run as specified',
+                 'verified_scope':'targeted synthetic case only' if key in partial else 'none',
+                 'remaining_constraint':external.get(key,'full independent oracle and manifest criteria not implemented')})
+(ROOT/'docs/verification/test-matrix-results.json').write_text(json.dumps(rows,ensure_ascii=False,indent=2)+'\n')

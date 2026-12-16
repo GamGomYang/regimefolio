@@ -198,3 +198,21 @@ def test_bad_auth_schema(auth):
         return 200,{},json.dumps(auth).encode()
     with pytest.raises(BrokerError,match='AUTH_RESPONSE'):
         TossClient('fake',SECRET,'1',send=send).accounts()
+
+
+def test_valid_payload_disabled_at_wire():
+    wire = Responses({'orderId':'stub','clientOrderId':'offline'})
+    client = wire.client()
+    try:
+        client.submit(dict(id='offline',account=client.account,symbol='XLK',side='BUY',
+                           currency='USD',quantity='1',price='100'))
+    except BrokerError as error:
+        assert 'DISABLED' in str(error)
+    assert len(wire.calls) == 0
+
+
+@pytest.mark.parametrize('change',[{'timestamp':None},{'symbol':'XLP'},{'currency':'UNKNOWN'}])
+def test_quote_field_rejection(change):
+    row = dict(symbol='XLK',currency='USD',lastPrice='100',timestamp='2025-04-01T15:00:00Z')
+    with pytest.raises(BrokerError,match='INVALID_PRICES'):
+        Responses([row | change]).client().prices(['XLK'])

@@ -25,10 +25,17 @@ class HttpWriteClient:
         return result
     def order(self,order_id):
         with urlopen(self.url+'?id='+order_id,timeout=5) as response:return json.load(response)
+    def receipt_id(self,intent):return 'broker-'+intent
+    def verify_receipt(self,proof,operation,account):
+        # Synthetic server binds the returned ID to the immutable intent UUID.
+        return account==self.account and proof['order_id']=='broker-'+operation['intent_id'] and proof['request_hash']==operation['request_hash']
 
 
 def create_child(path,intent,url,stage=None):
-    service=TradingService(path,HttpWriteClient(url,stage),clock=lambda:NOW,market_guard=lambda:True)
+    service=TradingService(path,HttpWriteClient(url,stage),clock=lambda:NOW,offline=True,market_guard=lambda:True)
+    service.ledger.owner.set('fixture')
+    if stage=='before_dispatch':
+        service._transmit=lambda operation:os._exit(17)
     if stage=='after_ack':
         service.ledger.bind=lambda *args,**kwargs:os._exit(17)
     return service.create(intent,QUOTE)
@@ -36,10 +43,11 @@ def create_child(path,intent,url,stage=None):
 
 def make_ready(path):
     prepare(path)
-    service=TradingService(path,FakeToss(),clock=lambda:NOW,market_guard=lambda:True)
+    service=TradingService(path,FakeToss(),clock=lambda:NOW,offline=True,market_guard=lambda:True)
     service.ledger.bootstrap('1',holdings={},settled={'USD':'10000','KRW':'0'},unsettled=[],cutover=CUTOVER,source='baseline')
     assert service.reconcile(cash_evidence=cash_evidence())
     with service.ledger.transaction() as conn:conn.execute('INSERT INTO stream_state(account,state,generation,updated_at) VALUES(?,?,?,?)',('1','READY','fixture',NOW))
+    service.ledger.owner.set('fixture')
     service.enable()
     intent=service.engine.plan('1','2025-03-31','XLK','BUY',2,100)
     return service,intent
@@ -79,26 +87,34 @@ def test_100_rounds_four_processes_no_duplicate_orders(tmp_path,http_orders):
     assert len(requests)==100
 
 
-@pytest.mark.parametrize('stage',['before_send','after_remote','after_ack'])
+@pytest.mark.parametrize('stage',['before_dispatch','before_send','after_remote','after_ack'])
 def test_restart_at_durable_boundaries(tmp_path,http_orders,stage):
     url,requests,orders=http_orders
     service,intent=make_ready(tmp_path/'crash.db')
     process=multiprocessing.get_context('spawn').Process(target=create_child,args=(str(service.engine.path),intent,url,stage))
     process.start();process.join(15)
     assert process.exitcode==17
-    restarted=TradingService(service.engine.path,HttpWriteClient(url),clock=lambda:NOW,market_guard=lambda:True)
+    restarted=TradingService(service.engine.path,HttpWriteClient(url),clock=lambda:NOW,offline=True,market_guard=lambda:True)
+    restarted.ledger.owner.set('fixture')
     with restarted.ledger.transaction() as conn:operation_id=conn.execute('SELECT id FROM execution_operations').fetchone()[0]
-    if stage=='before_send':
+    if stage=='before_dispatch':
+        # PREPARED is ambiguous after a crash: no automatic resend, even
+        # though this fixture's independent server log proves zero requests.
         assert restarted.recover(operation_id)=='SUBMITTING'
         assert not requests
+    elif stage=='before_send':
+        # Dispatch right was consumed before HttpWriteClient.submit entered.
+        # UNKNOWN prevents a restarted worker from sending this intent again.
+        assert restarted.recover(operation_id)=='UNKNOWN'
+        assert not requests
     elif stage=='after_remote':
-        assert restarted.recover(operation_id)=='SUBMITTING'
+        assert restarted.recover(operation_id)=='UNKNOWN'
         op=restarted.operation(operation_id)
-        proof={'kind':'BROKER_RECEIPT','request_hash':op['request_hash'],'order_id':next(iter(orders)),'reference':'test receipt'}
+        proof={'account':restarted.account,'operation':operation_id,'kind':'BROKER_RECEIPT','request_hash':op['request_hash'],'order_id':next(iter(orders)),'reference':'test receipt'}
         assert restarted.recover(operation_id,proof=proof)=='CONFIRMED'
         assert len(requests)==1
     else:
         assert restarted.recover(operation_id)=='CONFIRMED'
         assert len(requests)==1
     assert restarted.create(intent,QUOTE)==operation_id
-    assert len(requests)==(0 if stage=='before_send' else 1)
+    assert len(requests)==(0 if stage in {'before_dispatch','before_send'} else 1)

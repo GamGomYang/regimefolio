@@ -30,6 +30,8 @@ def utc(value=None):
 
 
 def fresh(observed, now, seconds):
+    if observed is None:
+        raise SafetyError("MISSING_TIME")
     age = (utc(now) - utc(observed)).total_seconds()
     if not 0 <= age <= seconds:
         raise SafetyError("STALE_OR_FUTURE_DATA")

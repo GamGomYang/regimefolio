@@ -1,0 +1,814 @@
+{
+  "decision": "NO-GO",
+  "next": "additional offline implementation",
+  "date_kst": "2026-12-17",
+  "branch": "main",
+  "head": "1b151d90a34b1b8bff1f5347026149af4c99f9a8",
+  "index": "clean",
+  "nested_gitlink_excluded": "165dc7ea3fe72e3c08fa1cf2f930de06b0b931f8",
+  "snapshot": {
+    "regular_files": 87,
+    "digest": "fdfb99cc1efb89b94bcb1fd32534ec1cb894c4b2bde49902b79c82ec16ba508f",
+    "algorithm": "sha256(json.dumps({relative_path:sha256_hex}, sort_keys=True).encode()) before probes and reports",
+    "untracked_then_modified": {
+      "broker/target_guard.py": "d9df9f628ef2327aaca8d2dc6679bd8436a83a94c93b07a8b4c222c09d25de3b",
+      "broker/transactions.py": "3fa299cad05c5a49aceb08e9dceabb9c550a1d1b4487466423e5167b5e1b677c",
+      "docs/verification/implementation-evidence.json": "9d8145a06a52d464d049ff3216b9dbee43daa8bd441c745392c423a81227786f",
+      "docs/verification/implementation-results.md": "bbcce4dbf6872295740d5e4b01252fca0e88a3b0991b14a121f64ac520d29680",
+      "docs/verification/test-matrix-results.json": "3400074a34b3e533375f27d4ac6ed84a28c964c874186adde0870cdd8c0ae70a",
+      "scripts/build_verification_matrix.py": "4107a14e3f6b51823b3a4c74d761f55087895ea9a708a3c8970d63331c842fa2",
+      "scripts/check_verification_mutations.py": "92ff5d54764ed2638a6f2a267c1e88c8ac1858c93cbc76174cb5a93080d1d657",
+      "tests/reference/order_model.py": "2176aa0ca8d2d09f01659bea92d47d243a51c710004b1426bd467dbaffcd10eb",
+      "tests/test_reference_model.py": "0ea79b7b753342a6b4df0c1e9ce2ac879f58e1d2e3887b9b8a935418708ee952",
+      "tests/test_target_guard.py": "4ed8b3733c06f4f626f095a97b8530cbab85d65a912343e297084de52885952e",
+      "tests/test_verification_p0.py": "96bf5f4d43d7930f9d953916f825829b22f82e26ce89e324de456777fd84e27d",
+      "tests/test_verification_transactions.py": "7c2d3921795d476aa4c9b805ca9f010cdbf2816b371c08b8a251232fd2a4b795",
+      "broker/execution.py": "7944fde8bbad9155e6e09c5b152f88ca6669f10a30ec38a8e3b321e822522aab",
+      "broker/ledger.py": "6280199dc4c62769bbc437a9e4d3893f0bb6c2b5f70cfbb9f7f202de83c50d00",
+      "broker/stream.py": "58e621bbfe94f6d6a75ba5b5c8b08097984436a4758417ae3f270c159c2fc8c9",
+      "safety.py": "9928c8143c574ed7ea23aa75c91d1ea03156006fd9831767038341d4f5e389ed",
+      "tests/test_execution_crash_concurrency.py": "9cb6ca10aa1cba6e510be4620a2dbe3c45a2a5efdd45daa6ffa6940ba46a7b6b",
+      "tests/test_execution_service.py": "3a2eb57774d26b2d6482034ca33db70a488dedef4a30684ec89dacca72a408e3"
+    }
+  },
+  "live_access": false,
+  "operational_db_access": false,
+  "runs": [
+    [
+      "isolated python -m pytest -q --tb=no --disable-warnings --junitxml=../suite.xml",
+      "185 passed, 11 failed, 9 setup errors (socket restriction)"
+    ],
+    [
+      ".venv/bin/python -m pytest -q tests/test_execution_crash_concurrency.py --tb=no --disable-warnings",
+      "5 passed 10.10s"
+    ],
+    [
+      ".venv/bin/python -m pytest -q tests --tb=no --disable-warnings --junitxml=../approved.xml",
+      "205 passed 27.80s, 0 failures/errors/skips. Includes 4x100 loopback, four crash boundaries, seed 20261215 reference and 20261027 permutations"
+    ],
+    [
+      "python -m compileall -q broker tests safety.py scripts",
+      "exit 0"
+    ],
+    [
+      "git diff --check and git diff --cached --check",
+      "both exit 0"
+    ],
+    [
+      "python -m pytest -q tests/test_adversary2.py --tb=short",
+      "24 passed 1.22s"
+    ],
+    [
+      "python -m pytest -q tests/test_additional.py --tb=short",
+      "4 passed 0.88s"
+    ]
+  ],
+  "specs": {
+    "checked_utc": "2026-12-16T15:14Z",
+    "openapi": [
+      "1.2.32",
+      538252,
+      "c5575957e7e6c898da2fb3c825f4f37498a56d5cc02636868844bfa7b58609a1"
+    ],
+    "asyncapi": [
+      "1.2.3",
+      65344,
+      "46669a360d4c5c6485c157624825e599f5dc55f8b9f66b9b3bcf3bfc3b9e7512"
+    ]
+  },
+  "mutations": [
+    {
+      "script": "scripts/check_safety_mutations.py",
+      "name": "stale-price-check",
+      "exit": 1,
+      "cause": "stale code absent",
+      "classification": "TARGET_FAILURE"
+    },
+    {
+      "script": "scripts/check_safety_mutations.py",
+      "name": "duplicate-submit-check",
+      "exit": 1,
+      "cause": "simulated calls 2",
+      "classification": "TARGET_FAILURE"
+    },
+    {
+      "script": "scripts/check_safety_mutations.py",
+      "name": "manual-transaction",
+      "exit": 1,
+      "cause": "OperationalError no such savepoint, rollback assertion not reached",
+      "classification": "INDIRECT"
+    },
+    {
+      "script": "scripts/check_safety_mutations.py",
+      "name": "holdings-reconciliation",
+      "exit": 1,
+      "cause": "mismatched holdings accepted",
+      "classification": "TARGET_FAILURE"
+    },
+    {
+      "script": "scripts/check_safety_mutations.py",
+      "name": "acceptance-is-not-fill",
+      "exit": 1,
+      "cause": "projected holdings differ",
+      "classification": "TARGET_FAILURE"
+    },
+    {
+      "script": "scripts/check_safety_mutations.py",
+      "name": "write-never-retry",
+      "exit": 1,
+      "cause": "POST retried",
+      "classification": "TARGET_FAILURE"
+    },
+    {
+      "script": "scripts/check_safety_mutations.py",
+      "name": "cancel-record-not-economic-fill",
+      "exit": 1,
+      "cause": "economic balance differs",
+      "classification": "TARGET_FAILURE"
+    },
+    {
+      "script": "scripts/check_safety_mutations.py",
+      "name": "stream-readiness-gate",
+      "exit": 1,
+      "cause": "required exception absent",
+      "classification": "TARGET_FAILURE"
+    },
+    {
+      "script": "scripts/check_safety_mutations.py",
+      "name": "cash-reconciliation",
+      "exit": 1,
+      "cause": "wrong cash reconciled",
+      "classification": "TARGET_FAILURE"
+    },
+    {
+      "script": "scripts/check_safety_mutations.py",
+      "name": "write-opt-in",
+      "exit": 1,
+      "cause": "ACCOUNT_MISMATCH instead of disabled, no wire proof",
+      "classification": "INDIRECT"
+    },
+    {
+      "script": "scripts/check_verification_mutations.py",
+      "name": "target-quantity",
+      "exit": 1,
+      "cause": "oversize no exception",
+      "classification": "TARGET_FAILURE"
+    },
+    {
+      "script": "scripts/check_verification_mutations.py",
+      "name": "target-direction",
+      "exit": 1,
+      "cause": "reverse no exception",
+      "classification": "TARGET_FAILURE"
+    },
+    {
+      "script": "scripts/check_verification_mutations.py",
+      "name": "plan-freshness",
+      "exit": 1,
+      "cause": "stale snapshot no exception",
+      "classification": "TARGET_FAILURE"
+    },
+    {
+      "script": "scripts/check_verification_mutations.py",
+      "name": "stream-fence",
+      "exit": 1,
+      "cause": "old generation no exception",
+      "classification": "TARGET_FAILURE"
+    },
+    {
+      "script": "scripts/check_verification_mutations.py",
+      "name": "recovery-owner",
+      "exit": 1,
+      "cause": "ProgrammingError parameter count mismatch",
+      "classification": "INVALID_SQL"
+    },
+    {
+      "script": "scripts/check_verification_mutations.py",
+      "name": "receipt-authenticity",
+      "exit": 1,
+      "cause": "missing verifier no exception",
+      "classification": "TARGET_FAILURE"
+    },
+    {
+      "script": "scripts/check_verification_mutations.py",
+      "name": "dispatch-single-use",
+      "exit": 1,
+      "cause": "repeat no exception",
+      "classification": "TARGET_FAILURE"
+    },
+    {
+      "script": "scripts/check_verification_mutations.py",
+      "name": "scan-generation",
+      "exit": 1,
+      "cause": "checked equals current after failed scan",
+      "classification": "TARGET_FAILURE"
+    }
+  ],
+  "observer_source": "import subprocess,runpy,re,sys\norig=subprocess.run\ndef trace(*a,**kw):\n r=orig(*a,**kw)\n if 'pytest' in a[0]:\n  errs=[s for s in r.stdout.splitlines() if s.startswith('E ')]\n  print('CAUSE',r.returncode, re.sub(r\"[^a-zA-Z0-9_ :().-]\",\"\",errs[-1][:110]) if errs else 'none')\n return r\nsubprocess.run=trace\nrunpy.run_path(sys.argv[1],run_name='__main__')",
+  "probe_note": "Characterization assertions; green includes demonstrated unsafe outcomes. Synthetic fixtures only. Restore in disposable tree after baseline.",
+  "probe_sources": {
+    "tests/test_adversary2.py": "import pytest,json\nfrom test_execution_service import service,planned,accepted,cash_evidence,QUOTE,NOW,order\nfrom test_execution_ledger import ledger\nfrom test_target_guard import cut,allowed_delta\nfrom test_order_stream import frame,Client,OrderStream\nfrom safety import SafetyError\n\ndef test_round():\n c=cut(weights={'XLK':'1'},nav='200',settled_usd='200',holdings={},prices={'XLK':'100.0000000000000000000000000001','XLP':'100'})\n assert allowed_delta(c,'XLK')==2\n\ndef test_pending():\n c=cut(holdings={'XLK':'2'},open_orders={'XLK':'1'})\n assert allowed_delta(c,'XLK',side='SELL',quantity=1)==-1\n\ndef test_reserve():\n c=cut(open_orders={'XLP':'1'},settled_usd='202',nav='402',buying_power='202',limit_prices={'XLP':'105'})\n assert allowed_delta(c,'XLK',side='BUY',quantity=1)==1\n\ndef test_drift():\n c=cut(prices={'XLK':'200','XLP':'100'},settled_usd='100',sellable={'XLK':0})\n assert allowed_delta(c,'XLK')==0\n c.update(prices={'XLK':'201','XLP':'99'})\n assert allowed_delta(c,'XLK',side='SELL',quantity=1)==-1\n with pytest.raises(SafetyError):allowed_delta(c,'XLK',side='BUY',quantity=1)\n\ndef test_cash(service):\n service.ledger.movement(service.account,'out',kind='WITHDRAWAL',effective_at=NOW,source='fake',cash={'USD':'-10000'})\n c=cash_evidence()\n c['settled']['USD']='0'\n assert service.reconcile(cash_evidence=c)\n service.create(planned(service),QUOTE)\n assert len(service.client.calls)==1\n\n@pytest.mark.parametrize('fault',['clock','fill','stream','power','revision','halt','replace'])\ndef test_dispatch(service,fault):\n i=accepted(service)[0] if fault=='replace' else planned(service)\n tx=service._transmit\n def boundary(op):\n  if fault=='clock':service.ledger.clock=lambda:'2025-04-01T15:01:00Z'\n  if fault in ('fill','replace'):service.ingest(order(filled='1'))\n  if fault=='halt':service.ledger.halt(service.account)\n  with service.ledger.transaction() as db:\n   if fault=='stream':db.execute(\"UPDATE stream_state SET state='SYNCING'\")\n   if fault=='power':db.execute(\"UPDATE broker_accounts SET reconciled=0\")\n   if fault=='revision':db.execute(\"INSERT INTO signal_revisions VALUES('2025-03-31','changed',?)\",(NOW,))\n  return tx(op)\n service._transmit=boundary\n n=len(service.client.calls)\n op=service.modify(i,'101',QUOTE) if fault=='replace' else service.create(i,QUOTE)\n assert len(service.client.calls)-n==int(fault!='halt')\n if fault=='halt':assert service.operation(op)['state']=='UNKNOWN'\n\ndef expire(l):\n with l.transaction() as c:c.execute(\"UPDATE stream_state SET updated_at='2025-04-01T14:58:00Z'\")\n\ndef test_ws(ledger):\n a,b=[OrderStream(ledger,Client(),synchronize=lambda:True) for _ in range(2)]\n a._claim()\n expire(ledger)\n a._message(frame(order(filled='1')))\n b._claim()\n with pytest.raises(SafetyError,match='LEASE_LOST'):a._message(frame(order(filled='2')))\n assert ledger.balances(a.account)['holdings']=={'USD:XLK':'1'}\n assert ledger.observe(a.account,order(filled='2'))=='APPLIED'\n\ndef test_writer(service):\n l=service.ledger\n expire(l)\n OrderStream(l,service.client,synchronize=lambda:True)._claim()\n l.bind(service.account,'outside')\n assert l.movement(service.account,'d',kind='DEPOSIT',source='fake',effective_at=NOW,cash={'USD':'1'})=='APPLIED'\n l.observe(service.account,order(filled='1',due='2025-04-01'))\n assert l.confirm_settlement(service.account,'a',confirmed_at=NOW,source='fake')=='APPLIED'\n\ndef test_scan(service):\n def holdings():\n  expire(service.ledger)\n  OrderStream(service.ledger,service.client,synchronize=lambda:True)._claim()\n  return {'items':[]}\n service.client.holdings=holdings\n assert service.reconcile(cash_evidence=cash_evidence())\n with service.ledger.transaction() as c:\n  assert tuple(c.execute('SELECT halted,checked_generation=generation FROM ledger_accounts').fetchone())==(1,1)\n  assert c.execute('SELECT reconciled FROM broker_accounts').fetchone()[0]==1\n\ndef test_fill_scan(service):\n old=service.ledger.reconcile\n def pause(*a,**kw):\n  ok=old(*a,**kw)\n  service.ingest(order(filled='1'))\n  return ok\n service.ledger.reconcile=pause\n assert service.reconcile(cash_evidence=cash_evidence())\n with pytest.raises(SafetyError):service.ledger.ready(service.account)\n\ndef test_recovery(service):\n service.client.lose=True\n op=service.create(planned(service),QUOTE)\n p=dict(kind='BROKER_RECEIPT',request_hash='bad',reference='same',order_id='unrelated',account='foreign')\n service.client.rows['unrelated']=order('unrelated',quantity='2')\n service.client.verify_receipt=lambda *a:True\n with pytest.raises(SafetyError):service.recover(op,proof=p)\n p['request_hash']=service.operation(op)['request_hash']\n expire(service.ledger)\n OrderStream(service.ledger,service.client,synchronize=lambda:True)._claim()\n assert service.recover(op,proof=p)=='CONFIRMED'\n assert service.recover(op,proof=p)=='CONFIRMED'\n assert len(service.client.calls)==1\n\ndef test_collision(service):\n i,first=accepted(service)\n service.client.lose=True\n second=service.cancel(i)\n service.client.verify_receipt=lambda *a:True\n with pytest.raises(SafetyError,match='LINK_CONFLICT'):\n  service.recover(second,proof=dict(kind='BROKER_RECEIPT',request_hash=service.operation(second)['request_hash'],reference='same',order_id=service.operation(first)['response_id']))\n\ndef test_cost(ledger):\n for q,a in [('1','100'),('2','10')]:\n  assert ledger.observe('1',order(filled=q,amount=a))=='APPLIED'\n assert ledger.balances('1')['unsettled']['USD']=='-10'\n\ndef test_partial(service):\n i,o=accepted(service)\n key=service.operation(o)['response_id']\n service.ingest(order(key,quantity='2',filled='1'))\n assert service.create(i,QUOTE)==o\n assert len(service.client.calls)==1\n\ndef test_schema():\n from broker.toss import TossClient\n t=TossClient('dummy','dummy',send=lambda *a:None)\n t._get=lambda *a:[dict(symbol='A',currency='USD',timestamp=None,lastPrice='1')]*2\n with pytest.raises(SafetyError):t.prices(['A','B'])\n t._get=lambda *a:[dict(symbol='A',currency='USD',timestamp=None,lastPrice='1')]\n assert t.prices(['A'])[0]['timestamp'] is None\n\ndef test_partial_modify(service):\n i,o=accepted(service)\n key=service.operation(o)['response_id']\n row=order(key,quantity='2',filled='1')\n service.client.rows[key]=row\n service.ingest(row)\n service.client.holdings=lambda:{'items':[{'currency':'USD','symbol':'XLK','quantity':'1'}]}\n c=cash_evidence()\n c['unsettled']['USD']='-100'\n assert service.reconcile(cash_evidence=c)\n service.modify(i,'101',QUOTE)\n assert len(service.client.calls)==2\n\ndef test_late_halt(service):\n submit=service.client.submit\n def late(r):\n  service.ledger.halt(service.account)\n  return submit(r)\n service.client.submit=late\n service.create(planned(service),QUOTE)\n assert len(service.client.calls)==1\n\ndef test_no_proof(service):\n with pytest.raises(SafetyError):service.reconcile(cash_evidence={})\n with pytest.raises(SafetyError):service.create(planned(service),QUOTE)\n assert not service.client.calls\n",
+    "tests/test_additional.py": "import pytest\nfrom test_execution_service import service,planned,accepted,cash_evidence,QUOTE,NOW,order\nfrom test_order_stream import frame,OrderStream\nfrom safety import SafetyError\n\ndef test_two_ops(service):\n service.client.lose=True\n op=service.create(planned(service),QUOTE)\n def proof(o,key):\n  return dict(kind='BROKER_RECEIPT',request_hash=service.operation(o)['request_hash'],reference='reused',order_id=key)\n key=next(iter(service.client.rows))\n service.client.verify_receipt=lambda *a:True\n assert service.recover(op,proof=proof(op,key))=='CONFIRMED'\n # halted account: cancellation is recorded UNKNOWN even though no second wire call\n op2=service.cancel(service.operation(op)['intent_id'])\n assert service.operation(op2)['state']=='UNKNOWN' and len(service.client.calls)==1\n service.client.rows['other']=order('other',quantity='2',status='CANCELED')\n assert service.recover(op2,proof=proof(op2,'other'))=='CONFIRMED'\n assert service.client.rows[key]['status']=='PENDING'\n\ndef test_buffer(service):\n a,b=[OrderStream(service.ledger,service.client,synchronize=lambda:True,ingest=service.ingest) for _ in range(2)]\n def transfer(target):\n  with service.ledger.transaction() as db:db.execute(\"UPDATE stream_state SET updated_at='2025-04-01T14:58:00Z'\")\n  target._claim()\n transfer(a)\n buf=[frame(order(filled=q)) for q in ('1','2')]\n a._message(buf[0])\n transfer(b)\n with pytest.raises(SafetyError,match='STREAM_LEASE_LOST'):a._message(buf[1])\n assert service.ledger.balances(service.account)['holdings']=={'USD:XLK':'1'}\n\ndef test_stale_scan(service):\n old=service.client.buying_power\n def power(c):\n  service.client.buying_power=old\n  assert service.reconcile(cash_evidence=cash_evidence())\n  return 20000\n service.client.buying_power=power\n assert service.reconcile(cash_evidence=cash_evidence())\n with service.ledger.transaction() as db:\n  import json\n  assert json.loads(db.execute(\"SELECT snapshot FROM broker_accounts\").fetchone()[0])['buying_power']=='20000'\n  service._ready(db)\n\ndef test_fee(service):\n l=service.ledger\n assert [l.observe(service.account,order(filled='1',fee=v)) for v in ('1','2','1')]==['APPLIED','APPLIED','DUPLICATE']\n with l.transaction() as db:assert not db.execute(\"SELECT count(*) FROM ledger_issues\").fetchone()[0]\n"
+  },
+  "all_reported_nodes_found_in_passed_junit": true,
+  "matrix": [
+    {
+      "test_id": "T01",
+      "inv": [
+        "INV-11"
+      ],
+      "reported": "BLOCKED",
+      "reported_nodes": [
+        "tests/test_execution_crash_concurrency.py::test_100_rounds_four_processes_no_duplicate_orders"
+      ],
+      "verdict": "PARTIALLY_VERIFIED",
+      "scope": "A",
+      "related_passed_functions": [
+        "tests/test_execution_crash_concurrency.py::test_100_rounds_four_processes_no_duplicate_orders",
+        "tests/test_execution_crash_concurrency.py::test_restart_at_durable_boundaries",
+        "tests/test_security.py::test_database_permissions_and_symlink",
+        "tests/test_security.py::test_engine_ledger_and_backup_are_private",
+        "tests/test_security.py::test_exception_body_is_not_public",
+        "tests/test_security.py::test_gitignore_protects_runtime_files",
+        "tests/test_security.py::test_scanner_detects_without_printing_value",
+        "tests/test_security.py::test_staged_scan_uses_index"
+      ],
+      "finding": "205 pass, 18 raw kills. recovery-owner SQL 오류로 인과 기준 미달",
+      "target": "scripts/build_verification_matrix.py module",
+      "done": "JUnit에서 수집·원인 자동 연결, 미실행 fixture 주입 시 green 0"
+    },
+    {
+      "test_id": "T02",
+      "inv": [
+        "INV-11"
+      ],
+      "reported": "NOT_IMPLEMENTED",
+      "reported_nodes": [],
+      "verdict": "NOT_IMPLEMENTED",
+      "scope": "A",
+      "related_passed_functions": [
+        "tests/test_live_blackbox.py::test_end_to_end_live_job_is_idempotent",
+        "tests/test_live_blackbox.py::test_market_validation_blocks_missing_latest_ticker"
+      ],
+      "finding": "전체 200행 4국면 독립 단언 없음",
+      "target": "live_core.signal_details",
+      "done": "199/200 경계와 4국면 Fraction 표 일치"
+    },
+    {
+      "test_id": "T03",
+      "inv": [
+        "INV-11"
+      ],
+      "reported": "NOT_IMPLEMENTED",
+      "reported_nodes": [],
+      "verdict": "NOT_IMPLEMENTED",
+      "scope": "A",
+      "related_passed_functions": [],
+      "finding": "60일 기울기 변환 시험 없음",
+      "target": "backtest.rolling_slope",
+      "done": "정수 교차곱 부호와 scale/prefix 불변"
+    },
+    {
+      "test_id": "T04",
+      "inv": [
+        "INV-07",
+        "INV-11"
+      ],
+      "reported": "NOT_IMPLEMENTED",
+      "reported_nodes": [],
+      "verdict": "PARTIALLY_VERIFIED",
+      "scope": "A",
+      "related_passed_functions": [
+        "tests/test_safety_regressions.py::test_close_boundary",
+        "tests/test_safety_regressions.py::test_early_close_and_dst_calendar"
+      ],
+      "finding": "종료 경계 통과, 빈티지 연계 없음",
+      "target": "live_core.freeze_signals",
+      "done": "독립 UTC 달력과 늦은 수신 시 소급 0"
+    },
+    {
+      "test_id": "T05",
+      "inv": [
+        "INV-11"
+      ],
+      "reported": "NOT_IMPLEMENTED",
+      "reported_nodes": [],
+      "verdict": "PARTIALLY_VERIFIED",
+      "scope": "A+B",
+      "related_passed_functions": [
+        "tests/test_safety_regressions.py::test_fred_observation_on_nonprice_day_preserved",
+        "tests/test_safety_regressions.py::test_legacy_nonprice_date_accounted_and_marked",
+        "tests/test_safety_regressions.py::test_revision_preserves_frozen_signal"
+      ],
+      "finding": "수정·비거래일 부분 검증",
+      "target": "fetch_data.upsert_fred_series",
+      "done": "두 공표본 as-of 대조, 원천 시각 없으면 보류"
+    },
+    {
+      "test_id": "T06",
+      "inv": [
+        "INV-05",
+        "INV-12"
+      ],
+      "reported": "NOT_IMPLEMENTED",
+      "reported_nodes": [],
+      "verdict": "NOT_IMPLEMENTED",
+      "scope": "A",
+      "related_passed_functions": [],
+      "finding": "고정 대 보유 drift bridge 없음",
+      "target": "live_core.rebuild_shadow_and_benchmark",
+      "done": "가격 2배 후 반감 NAV 1.125/1, 재설정 회전율 1/3"
+    },
+    {
+      "test_id": "T07",
+      "inv": [
+        "INV-11",
+        "INV-12"
+      ],
+      "reported": "BLOCKED",
+      "reported_nodes": [
+        "tests/test_target_guard.py::test_exact_target_and_excess_or_reverse",
+        "tests/test_target_guard.py::test_quantity_cap_independent_of_cash_limit"
+      ],
+      "verdict": "CONTRADICTED",
+      "scope": "A+B",
+      "related_passed_functions": [
+        "tests/test_target_guard.py::test_exact_target_and_excess_or_reverse",
+        "tests/test_target_guard.py::test_pending_buy_consumes_target_and_stale_blocks",
+        "tests/test_target_guard.py::test_quantity_cap_independent_of_cash_limit",
+        "tests/test_target_guard.py::test_sell_before_buy_and_settled_cash"
+      ],
+      "finding": "cash/pending/drift/reserve/partial_modify 반례",
+      "target": "broker/target_guard.allowed_delta + broker/execution.create,modify",
+      "done": "독립 원장 cut 없는 fake send 0, 반대 미결·실제 예약가·매도가능 적용"
+    },
+    {
+      "test_id": "T08",
+      "inv": [
+        "INV-07",
+        "INV-08"
+      ],
+      "reported": "BLOCKED",
+      "reported_nodes": [],
+      "verdict": "PARTIALLY_VERIFIED",
+      "scope": "A+B",
+      "related_passed_functions": [
+        "tests/test_toss_client.py::test_auth_error_no_infinite_refresh",
+        "tests/test_toss_client.py::test_bad_auth_schema",
+        "tests/test_toss_client.py::test_concurrent_auth_refresh_once",
+        "tests/test_toss_client.py::test_get_retries_bounded",
+        "tests/test_toss_client.py::test_missing_account_without_auth_request"
+      ],
+      "finding": "한 객체만, 두 발급자 경합 미검증",
+      "target": "broker/toss._auth",
+      "done": "두 프로세스 단일 epoch, 폐기 시 신규 0"
+    },
+    {
+      "test_id": "T09",
+      "inv": [
+        "INV-07",
+        "INV-12"
+      ],
+      "reported": "BLOCKED",
+      "reported_nodes": [
+        "tests/test_verification_p0.py::test_t09_missing_observation_time_is_rejected"
+      ],
+      "verdict": "CONTRADICTED",
+      "scope": "A",
+      "related_passed_functions": [
+        "tests/test_toss_client.py::test_invalid_quote_values",
+        "tests/test_toss_client.py::test_missing_quote_blocks",
+        "tests/test_verification_p0.py::test_t09_missing_observation_time_is_rejected"
+      ],
+      "finding": "schema 단독 null 시각 통과",
+      "target": "broker/toss.prices",
+      "done": "요청 심볼 집합·시간·enum 단독 변이 모두 차단"
+    },
+    {
+      "test_id": "T10",
+      "inv": [
+        "INV-05",
+        "INV-08"
+      ],
+      "reported": "NOT_IMPLEMENTED",
+      "reported_nodes": [],
+      "verdict": "PARTIALLY_VERIFIED",
+      "scope": "A+B",
+      "related_passed_functions": [
+        "tests/test_toss_client.py::test_pagination_cycle_rejected",
+        "tests/test_toss_client.py::test_pagination_deduplicates_overlap_and_sends_account",
+        "tests/test_verification_transactions.py::test_t16_pending_and_cancellation_do_not_certify_balance",
+        "tests/test_verification_transactions.py::test_t16_repeated_cursor_discards_partial_scan",
+        "tests/test_verification_transactions.py::test_t16_short_page_with_next_cursor_and_cash_direction"
+      ],
+      "finding": "중복·cursor 검사, 페이지 이동 미증명",
+      "target": "broker/toss.orders",
+      "done": "OPEN→CLOSED 이동 중 cut 불일치 시 publish 0"
+    },
+    {
+      "test_id": "T11",
+      "inv": [
+        "INV-01",
+        "INV-10"
+      ],
+      "reported": "NOT_IMPLEMENTED",
+      "reported_nodes": [],
+      "verdict": "PARTIALLY_VERIFIED",
+      "scope": "A+B",
+      "related_passed_functions": [
+        "tests/test_execution_service.py::test_cancel_unknown_does_not_retry",
+        "tests/test_execution_service.py::test_unknown_create_never_automatically_retries",
+        "tests/test_execution_service.py::test_unknown_replace_blocks_new_replacement",
+        "tests/test_execution_service.py::test_write_errors_never_retry"
+      ],
+      "finding": "응답 유실 방어, 만료 경계 없음",
+      "target": "broker/execution.recover",
+      "done": "599/600/601초 외부 기록기 합계 1"
+    },
+    {
+      "test_id": "T12",
+      "inv": [
+        "INV-04",
+        "INV-08"
+      ],
+      "reported": "BLOCKED",
+      "reported_nodes": [],
+      "verdict": "PARTIALLY_VERIFIED",
+      "scope": "A+B",
+      "related_passed_functions": [
+        "tests/test_order_stream.py::test_backpressure_bounded_queue_forces_resync",
+        "tests/test_order_stream.py::test_disconnect_then_rest_catches_missing_fill",
+        "tests/test_order_stream.py::test_events_during_rest_scan_are_drained_then_rescanned",
+        "tests/test_order_stream.py::test_missing_pong_disconnects",
+        "tests/test_order_stream.py::test_other_account_event_rejected",
+        "tests/test_order_stream.py::test_real_websocket_ack_heartbeat_and_fill",
+        "tests/test_order_stream.py::test_rejected_subscription_cannot_be_ready",
+        "tests/test_order_stream.py::test_service_ws_rest_ledger_integration",
+        "tests/test_order_stream.py::test_single_consumer_lease",
+        "tests/test_order_stream.py::test_sync_failure_never_ready",
+        "tests/test_order_stream.py::test_unknown_event_preserves_snapshot_and_blocks"
+      ],
+      "finding": "공식 WS 원본 확보, 전체 grammar diff 없음",
+      "target": "broker/stream._message",
+      "done": "1.2.3 고정, 추가 필드·미지 이벤트·gap을 독립 parser와 비교"
+    },
+    {
+      "test_id": "T13",
+      "inv": [
+        "INV-02",
+        "INV-03",
+        "INV-04"
+      ],
+      "reported": "BLOCKED",
+      "reported_nodes": [
+        "tests/test_verification_p0.py::test_t13_old_rest_digest_after_progress_blocks",
+        "tests/test_reference_model.py::test_seeded_cumulative_book_vs_independent_fraction_model"
+      ],
+      "verdict": "CONTRADICTED",
+      "scope": "A",
+      "related_passed_functions": [
+        "tests/test_execution_ledger.py::test_fee_only_update_then_refund",
+        "tests/test_execution_ledger.py::test_rest_regression_requires_evidence",
+        "tests/test_reference_model.py::test_seeded_cumulative_book_vs_independent_fraction_model",
+        "tests/test_verification_p0.py::test_t13_old_rest_digest_after_progress_blocks"
+      ],
+      "finding": "수량 보존 통과, cost/fee 반례로 경제적 회귀 방어 불충분",
+      "target": "broker/ledger.observe",
+      "done": "누계 벡터 전체 비교 후 digest, 모순 시 dispute=1"
+    },
+    {
+      "test_id": "T14",
+      "inv": [
+        "INV-03",
+        "INV-04",
+        "INV-05"
+      ],
+      "reported": "NOT_IMPLEMENTED",
+      "reported_nodes": [],
+      "verdict": "PARTIALLY_VERIFIED",
+      "scope": "A+B",
+      "related_passed_functions": [
+        "tests/test_execution_ledger.py::test_replacement_accounting_contract",
+        "tests/test_execution_service.py::test_replace_rejected_keeps_original_order",
+        "tests/test_execution_service.py::test_replacement_chain_overfill_preserved_and_blocked",
+        "tests/test_execution_service.py::test_unknown_replace_blocks_new_replacement"
+      ],
+      "finding": "이월·독립 합성만, 늦은 부모 귀속 미확정",
+      "target": "broker/ledger._balances",
+      "done": "2+3=5 또는 이월 3, 근거 없으면 차단"
+    },
+    {
+      "test_id": "T15",
+      "inv": [
+        "INV-05",
+        "INV-06",
+        "INV-07"
+      ],
+      "reported": "BLOCKED",
+      "reported_nodes": [],
+      "verdict": "PARTIALLY_VERIFIED",
+      "scope": "A+B",
+      "related_passed_functions": [
+        "tests/test_execution_ledger.py::test_buying_power_cannot_replace_cash_statement",
+        "tests/test_execution_ledger.py::test_correction_and_corporate_action",
+        "tests/test_execution_ledger.py::test_partial_settlement_does_not_settle_later_fill",
+        "tests/test_execution_ledger.py::test_settlement_date_and_initial_pending",
+        "tests/test_execution_ledger.py::test_statement_conflict_preserves_original_and_blocks",
+        "tests/test_execution_ledger.py::test_statement_movements_fx_and_duplicate"
+      ],
+      "finding": "단일 전표 검증, 독립 잔고 없음",
+      "target": "broker/ledger.reconcile",
+      "done": "양 통화 복식장부 잔차 0, 미결제 포함 30초+1ms 거부"
+    },
+    {
+      "test_id": "T16",
+      "inv": [
+        "INV-05",
+        "INV-06"
+      ],
+      "reported": "BLOCKED",
+      "reported_nodes": [
+        "tests/test_verification_transactions.py::test_t16_short_page_with_next_cursor_and_cash_direction"
+      ],
+      "verdict": "PARTIALLY_VERIFIED",
+      "scope": "A+B",
+      "related_passed_functions": [
+        "tests/test_verification_transactions.py::test_t16_pending_and_cancellation_do_not_certify_balance",
+        "tests/test_verification_transactions.py::test_t16_repeated_cursor_discards_partial_scan",
+        "tests/test_verification_transactions.py::test_t16_short_page_with_next_cursor_and_cash_direction"
+      ],
+      "finding": "ready false 유지, 그룹 재편 미검증",
+      "target": "broker/transactions.collect,cash_movements",
+      "done": "미래 결제·분할 fixture에서 임의 연결 0"
+    },
+    {
+      "test_id": "T17",
+      "inv": [
+        "INV-05",
+        "INV-12"
+      ],
+      "reported": "NOT_IMPLEMENTED",
+      "reported_nodes": [],
+      "verdict": "CONTRADICTED",
+      "scope": "A",
+      "related_passed_functions": [
+        "tests/test_order_engine.py::test_order_increment_validation",
+        "tests/test_target_guard.py::test_exact_target_and_excess_or_reverse",
+        "tests/test_target_guard.py::test_pending_buy_consumes_target_and_stale_blocks",
+        "tests/test_target_guard.py::test_quantity_cap_independent_of_cash_limit",
+        "tests/test_target_guard.py::test_sell_before_buy_and_settled_cash"
+      ],
+      "finding": "round floor 1→2",
+      "target": "safety.decimal + broker/target_guard.allowed_delta",
+      "done": "Fraction 경계, float·과정 반올림 거부"
+    },
+    {
+      "test_id": "T18",
+      "inv": [
+        "INV-07",
+        "INV-08",
+        "INV-09"
+      ],
+      "reported": "BLOCKED",
+      "reported_nodes": [
+        "tests/test_verification_p0.py::test_t18_halt_before_dispatch_sends_nothing",
+        "tests/test_verification_p0.py::test_t18_dispatch_right_cannot_be_consumed_twice"
+      ],
+      "verdict": "CONTRADICTED",
+      "scope": "A",
+      "related_passed_functions": [
+        "tests/test_verification_p0.py::test_t18_dispatch_right_cannot_be_consumed_twice",
+        "tests/test_verification_p0.py::test_t18_halt_before_dispatch_sends_nothing"
+      ],
+      "finding": "dispatch clock/fill/stream/power/revision/replace 반례",
+      "target": "broker/execution._transmit",
+      "done": "동일 sealed vector 소비 전 변경 시 W=0"
+    },
+    {
+      "test_id": "T19",
+      "inv": [
+        "INV-07",
+        "INV-08",
+        "INV-11"
+      ],
+      "reported": "NOT_IMPLEMENTED",
+      "reported_nodes": [],
+      "verdict": "CONTRADICTED",
+      "scope": "A",
+      "related_passed_functions": [
+        "tests/test_execution_service.py::test_daily_snapshot_does_not_invalidate_monthly_modify",
+        "tests/test_execution_service.py::test_us_quantity_modify_and_unverified_contract_block"
+      ],
+      "finding": "replace 및 partial_modify에 새 목표 증명 없음",
+      "target": "broker/execution.modify",
+      "done": "D+8·잔량·가격 누적 한도·신규 체결 각각 재검사"
+    },
+    {
+      "test_id": "T20",
+      "inv": [
+        "INV-04",
+        "INV-08",
+        "INV-10"
+      ],
+      "reported": "NOT_IMPLEMENTED",
+      "reported_nodes": [],
+      "verdict": "PARTIALLY_VERIFIED",
+      "scope": "A+B",
+      "related_passed_functions": [
+        "tests/test_execution_service.py::test_cancel_operation_id_and_original_preserved",
+        "tests/test_execution_service.py::test_cancel_rejection_restores_original",
+        "tests/test_execution_service.py::test_cancel_unknown_does_not_retry",
+        "tests/test_order_engine.py::test_partial_cancel_late_fill_and_reverse_terminal"
+      ],
+      "finding": "거절·불명 방어, 중지 시 미전송 UNKNOWN",
+      "target": "broker/execution.cancel",
+      "done": "미송신 ABORTED 구분, 2+1 체결 보존, 재시도 0"
+    },
+    {
+      "test_id": "T21",
+      "inv": [
+        "INV-01",
+        "INV-10",
+        "INV-11"
+      ],
+      "reported": "BLOCKED",
+      "reported_nodes": [
+        "tests/test_verification_p0.py::test_t21_foreign_operation_rejected_before_broker_query",
+        "tests/test_verification_p0.py::test_t21_local_receipt_without_external_verifier_stays_unknown"
+      ],
+      "verdict": "CONTRADICTED",
+      "scope": "A+B",
+      "related_passed_functions": [
+        "tests/test_execution_service.py::test_recovery_rejects_unverified_receipt",
+        "tests/test_verification_p0.py::test_t21_foreign_operation_rejected_before_broker_query",
+        "tests/test_verification_p0.py::test_t21_local_receipt_without_external_verifier_stays_unknown"
+      ],
+      "finding": "recovery/two_ops True 검증기 신뢰 경계 실패",
+      "target": "broker/execution.recover,_ack",
+      "done": "인증된 소유자·요청·부모·증빙 일회성 없으면 UNKNOWN"
+    },
+    {
+      "test_id": "T22",
+      "inv": [
+        "INV-08",
+        "INV-09"
+      ],
+      "reported": "BLOCKED",
+      "reported_nodes": [
+        "tests/test_verification_p0.py::test_t22_old_stream_owner_cannot_change_ledger"
+      ],
+      "verdict": "CONTRADICTED",
+      "scope": "A",
+      "related_passed_functions": [
+        "tests/test_order_stream.py::test_events_during_rest_scan_are_drained_then_rescanned",
+        "tests/test_verification_p0.py::test_t22_old_stream_owner_cannot_change_ledger"
+      ],
+      "finding": "ws/writer/scan 만료·REST 쓰기 반례",
+      "target": "broker/stream._claim + broker/ledger.transaction",
+      "done": "만료 전후 두 소유자 교대, 구 writer commit 0"
+    },
+    {
+      "test_id": "T23",
+      "inv": [
+        "INV-01",
+        "INV-09",
+        "INV-10"
+      ],
+      "reported": "BLOCKED",
+      "reported_nodes": [
+        "tests/test_execution_crash_concurrency.py::test_restart_at_durable_boundaries"
+      ],
+      "verdict": "PARTIALLY_VERIFIED",
+      "scope": "A",
+      "related_passed_functions": [
+        "tests/test_execution_crash_concurrency.py::test_100_rounds_four_processes_no_duplicate_orders",
+        "tests/test_execution_crash_concurrency.py::test_restart_at_durable_boundaries"
+      ],
+      "finding": "4×100 및 4 경계 통과, 응답 직후 ACK 전·bind 후 projection 전 미검증",
+      "target": "tests/test_execution_crash_concurrency.create_child",
+      "done": "추가 두 경계 kill 후 W≤1 및 관계 복구"
+    },
+    {
+      "test_id": "T24",
+      "inv": [
+        "INV-05",
+        "INV-08",
+        "INV-09"
+      ],
+      "reported": "NOT_IMPLEMENTED",
+      "reported_nodes": [],
+      "verdict": "PARTIALLY_VERIFIED",
+      "scope": "A",
+      "related_passed_functions": [
+        "tests/test_execution_ledger.py::test_observation_and_projection_atomic",
+        "tests/test_order_engine.py::test_backup_restores_blocked_and_preserves_orders",
+        "tests/test_order_engine.py::test_post_acceptance_storage_failure_leaves_recoverable_state",
+        "tests/test_order_engine.py::test_storage_failure_prevents_remote_submission"
+      ],
+      "finding": "rollback/백업 통과, 구본·ENOSPC 미검증",
+      "target": "execution_cli.backup",
+      "done": "복원 epoch와 외부 journal 불일치 시 release 0"
+    },
+    {
+      "test_id": "T25",
+      "inv": [
+        "INV-05",
+        "INV-07",
+        "INV-08"
+      ],
+      "reported": "BLOCKED",
+      "reported_nodes": [
+        "tests/test_verification_p0.py::test_t25_failed_power_scan_invalidates_previous_snapshot"
+      ],
+      "verdict": "CONTRADICTED",
+      "scope": "A",
+      "related_passed_functions": [
+        "tests/test_verification_p0.py::test_t25_failed_power_scan_invalidates_previous_snapshot"
+      ],
+      "finding": "stale_scan 및 fill_scan 반례",
+      "target": "broker/execution.reconcile",
+      "done": "단일 scan CAS, 구 snapshot 게시 0"
+    },
+    {
+      "test_id": "T26",
+      "inv": [
+        "INV-08",
+        "INV-09",
+        "INV-11"
+      ],
+      "reported": "NOT_IMPLEMENTED",
+      "reported_nodes": [],
+      "verdict": "PARTIALLY_VERIFIED",
+      "scope": "A",
+      "related_passed_functions": [
+        "tests/test_security.py::test_database_permissions_and_symlink",
+        "tests/test_security.py::test_engine_ledger_and_backup_are_private",
+        "tests/test_security.py::test_exception_body_is_not_public",
+        "tests/test_security.py::test_gitignore_protects_runtime_files",
+        "tests/test_security.py::test_scanner_detects_without_printing_value",
+        "tests/test_security.py::test_staged_scan_uses_index"
+      ],
+      "finding": "권한·유출 검사 통과, 자식 egress 및 부분백업 미증명",
+      "target": "broker/security.private_database + tests/conftest",
+      "done": "자식 DNS canary 및 중단 백업 사용 0"
+    },
+    {
+      "test_id": "T27",
+      "inv": [
+        "INV-05",
+        "INV-06",
+        "INV-07"
+      ],
+      "reported": "BLOCKED",
+      "reported_nodes": [],
+      "verdict": "BLOCKED",
+      "scope": "C",
+      "related_passed_functions": [],
+      "finding": "실계좌 승인 없음",
+      "target": "verification_live/read_only 별도 설계",
+      "done": "승인 후 2개 cut 독립 명세 일치"
+    },
+    {
+      "test_id": "T28",
+      "inv": [
+        "INV-05",
+        "INV-07",
+        "INV-11",
+        "INV-12"
+      ],
+      "reported": "BLOCKED",
+      "reported_nodes": [],
+      "verdict": "BLOCKED",
+      "scope": "C",
+      "related_passed_functions": [],
+      "finding": "G7 미통과",
+      "target": "verification_live/shadow 별도 설계",
+      "done": "승인 후 최소 두 월말 변경·유지 잔차 0"
+    },
+    {
+      "test_id": "T29",
+      "inv": [
+        "INV-01",
+        "INV-02",
+        "INV-03",
+        "INV-04",
+        "INV-05",
+        "INV-06",
+        "INV-07",
+        "INV-08",
+        "INV-09",
+        "INV-10",
+        "INV-11",
+        "INV-12"
+      ],
+      "reported": "BLOCKED",
+      "reported_nodes": [],
+      "verdict": "BLOCKED",
+      "scope": "C",
+      "related_passed_functions": [],
+      "finding": "G8 및 별도 승인 없음",
+      "target": "운영 심사 전용",
+      "done": "서면 범위 및 독립 증빙 전 허용량 0"
+    }
+  ]
+}

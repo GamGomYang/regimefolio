@@ -217,6 +217,7 @@ def test_service_ws_rest_ledger_integration(service):
         thread=threading.Thread(target=stream.session,args=(stop,),daemon=True);thread.start()
         try:
             wait_for(lambda:state(service.ledger)=='READY')
+            service.ledger.owner.set(stream.generation)
             service.enable()
             filled=order(identifier,quantity='2',filled='2',fee='1')
             service.client.rows[identifier]=filled

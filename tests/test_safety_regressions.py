@@ -183,3 +183,11 @@ def test_daily_backup_disables_broker_accounts(db,tmp_path):
     with sqlite3.connect(backup) as restored:
         assert restored.execute('SELECT stopped,reconciled FROM broker_accounts').fetchone()==(1,0)
     assert db.execute('SELECT stopped,reconciled FROM broker_accounts').fetchone()==(0,1)
+
+
+def test_rollback_visible_to_observer(db):
+    path = db.execute('PRAGMA database_list').fetchone()[2]
+    with pytest.raises(ValueError, match='Insufficient cash'):
+        live_core.add_trade(db, '2025-03-28', 'XLK', 'BUY', 1000, 1000, now=NOW)
+    with sqlite3.connect(path) as observer:
+        assert observer.execute('SELECT count(*) FROM live_trades').fetchone()[0] == 0

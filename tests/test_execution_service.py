@@ -25,6 +25,11 @@ class FakeToss:
         active={'PENDING','PARTIAL_FILLED','PENDING_CANCEL','PENDING_REPLACE'}
         return [deepcopy(r) for r in self.rows.values() if (r['status'] in active)==(status=='OPEN')]
     def order(self,order_id):return deepcopy(self.rows[order_id])
+    def receipt_id(self,intent):return 'created-'+intent
+    def verify_receipt(self,proof,operation,account):
+        return (account==self.account and proof['order_id'] in self.rows
+                and proof['order_id']=='created-'+operation['intent_id']
+                and proof['request_hash']==operation['request_hash'])
     def submit(self,intent):
         self.calls.append(('CREATE',intent['id']))
         key='created-'+intent['id']
@@ -55,17 +60,18 @@ class FakeToss:
 
 
 def cash_evidence():
-    return {'account':'1','basis':'SETTLED_AND_UNSETTLED','settled':{'USD':'10000','KRW':'0'},'unsettled':{'USD':'0','KRW':'0'},'source':'independent statement','observed_at':NOW}
+    return {'account':'1','basis':'SETTLED_AND_UNSETTLED','settled':{'USD':'10000','KRW':'0'},'unsettled':{'USD':'0','KRW':'0'},'nav':'10000','source':'independent statement','observed_at':NOW}
 
 
 @pytest.fixture
 def service(tmp_path):
     path=tmp_path/'exec.db';prepare(path)
-    service=TradingService(path,FakeToss(),clock=lambda:NOW,market_guard=lambda:True,replacement_semantics='CARRY_FORWARD',replacement_evidence='verified fake protocol')
+    service=TradingService(path,FakeToss(),clock=lambda:NOW,offline=True,market_guard=lambda:True,replacement_semantics='CARRY_FORWARD',replacement_evidence='verified fake protocol')
     service.ledger.bootstrap('1',holdings={},settled={'USD':'10000','KRW':'0'},unsettled=[],cutover=CUTOVER,source='opening statement')
     assert service.reconcile(cash_evidence=cash_evidence())
     with service.ledger.transaction() as conn:
         conn.execute('INSERT INTO stream_state(account,state,generation,updated_at) VALUES(?,?,?,?)',('1','READY','test',NOW))
+    service.ledger.owner.set('test')
     service.enable()
     return service
 
@@ -96,7 +102,7 @@ def test_unknown_create_never_automatically_retries(service):
     assert service.create(intent,QUOTE)==op
     assert len(service.client.calls)==1
     with pytest.raises(SafetyError):service.enable()
-    proof={'kind':'BROKER_RECEIPT','request_hash':service.operation(op)['request_hash'],
+    proof={'account':service.account,'operation':op,'kind':'BROKER_RECEIPT','request_hash':service.operation(op)['request_hash'],
            'reference':'confirmed broker receipt','order_id':next(iter(service.client.rows))}
     assert service.recover(op,proof=proof)=='CONFIRMED'
     assert len(service.client.calls)==1
@@ -253,3 +259,10 @@ def test_replacement_chain_overfill_preserved_and_blocked(service):
     with service.ledger.transaction() as conn:
         assert conn.execute("SELECT code FROM ledger_issues WHERE code='INTENT_OVERFILL'").fetchone()
     with pytest.raises(SafetyError):service.enable()
+
+
+def test_ready_checks_stream(service):
+    with service.ledger.transaction() as conn:
+        conn.execute("UPDATE stream_state SET state='SYNCING'")
+        with pytest.raises(SafetyError, match='STREAM_NOT_READY'):
+            service._ready(conn)
