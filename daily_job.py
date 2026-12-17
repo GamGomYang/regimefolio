@@ -9,6 +9,7 @@ import pandas as pd
 
 import fetch_data
 import live_core
+from safety import SafetyError
 
 
 def refresh_market(conn, force=False):
@@ -16,14 +17,14 @@ def refresh_market(conn, force=False):
     start = (pd.Timestamp(last) - pd.Timedelta(days=10)).strftime("%Y-%m-%d") if last else "1998-01-01"
     prices = fetch_data.fetch_prices(fetch_data.TICKERS, start=start)
     fetch_data.upsert_prices(conn, prices)
-    fred = fetch_data.fetch_fred_series(fetch_data.FRED_SERIES)
-    fetch_data.upsert_fred_series(conn, fetch_data.FRED_SERIES, fred)
+    fetch_data.refresh_fred_series(conn, fetch_data.FRED_SERIES)
     conn.commit()
     return prices.index.max() if not prices.empty else pd.Timestamp(last)
 
 
 def run(db_path=live_core.DEFAULT_DB, skip_fetch=False, now=None):
     conn = live_core.connect(db_path)
+    conn.executescript(fetch_data.SCHEMA)
     live_core.initialize(conn)
     started = pd.Timestamp.now(tz="UTC").isoformat()
     run_id = conn.execute(
@@ -58,9 +59,19 @@ def run(db_path=live_core.DEFAULT_DB, skip_fetch=False, now=None):
         return 0
     except Exception as exc:
         conn.rollback()
+        message = f"Job failed: {type(exc).__name__}; inspect data validation issues"
+        if isinstance(exc, SafetyError) and str(exc) in {
+            "SOURCE_AVAILABILITY_REQUIRED", "SOURCE_AVAILABILITY_AMBIGUOUS",
+            "SOURCE_AVAILABILITY_MISMATCH", "SHADOW_MARK_UNAVAILABLE",
+        }:
+            message = str(exc)
+            conn.execute(
+                "INSERT INTO live_data_issues(detected_at,severity,category,message) VALUES(?,?,?,?)",
+                (pd.Timestamp.now(tz="UTC").isoformat(), "ERROR", message, message),
+            )
         conn.execute(
             "UPDATE live_runs SET finished_at=?,status='FAILED',message=? WHERE run_id=?",
-            (pd.Timestamp.now(tz="UTC").isoformat(), f"Job failed: {type(exc).__name__}; inspect data validation issues", run_id),
+            (pd.Timestamp.now(tz="UTC").isoformat(), message, run_id),
         )
         conn.commit()
         raise

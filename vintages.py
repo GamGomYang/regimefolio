@@ -32,7 +32,9 @@ def history(conn, as_of):
         SELECT kind,day,symbol,value,digest FROM ranked WHERE priority=1
         ORDER BY day,kind,symbol""",conn,params=(cutoff.value,cutoff.value,
         cutoff.tz_convert('America/New_York').date().isoformat()),parse_dates=['day'])
-    if rows.empty or rows.duplicated(['kind','day','symbol']).any():
+    if rows.empty:
+        raise SafetyError('SOURCE_AVAILABILITY_REQUIRED')
+    if rows.duplicated(['kind','day','symbol']).any():
         raise SafetyError('SOURCE_AVAILABILITY_AMBIGUOUS')
     prices = rows[rows.kind=='adjusted_close'].pivot(index='day',columns='symbol',values='value')
     fred = rows[(rows.kind=='fred') & (rows.symbol=='T5YIE')].set_index('day').value

@@ -114,3 +114,43 @@ def test_market_validation_blocks_missing_latest_ticker(tmp_path):
     conn = sqlite3.connect(db)
     assert conn.execute("SELECT status FROM live_runs ORDER BY run_id DESC").fetchone()[0] == "FAILED"
     conn.close()
+
+
+def test_daily_fetch_holds_unpublished_market_and_reports_reason(tmp_path, monkeypatch):
+    import io
+
+    import fetch_data
+    import pytest
+    import vintages
+    from safety import SafetyError
+
+    db = tmp_path / "new-market.db"
+    dates = live_core.nyse_calendar().sessions_in_range("2024-01-02", "2025-03-31")
+    dates = pd.DatetimeIndex(dates, name="Date")
+    closes = pd.DataFrame(100., index=dates, columns=fetch_data.TICKERS)
+    fred = pd.Series(2., index=dates)
+    yahoo = closes.copy()
+    yahoo.columns = pd.MultiIndex.from_product([closes.columns, ["Close"]])
+    csv = fred.rename("T5YIE").rename_axis("observation_date").to_csv().encode()
+    monkeypatch.setattr(fetch_data.yf, "download", lambda *args, **kwargs: yahoo)
+    monkeypatch.setattr(fetch_data, "urlopen", lambda *args, **kwargs: io.BytesIO(csv))
+    real_utc = vintages.utc
+    monkeypatch.setattr(vintages, "utc", lambda value=None: real_utc(
+        "2025-03-31T20:10Z" if value is None else value
+    ))
+    decision = "2025-03-31T21:00Z"
+
+    with pytest.raises(SafetyError, match="SOURCE_AVAILABILITY_REQUIRED"):
+        daily_job.run(db, now=decision)
+    with sqlite3.connect(db) as conn:
+        assert conn.execute("SELECT count(*) FROM prices").fetchone()[0] == closes.size
+        assert conn.execute("SELECT count(*) FROM live_signal_snapshots").fetchone()[0] == 0
+        assert conn.execute("SELECT category FROM live_data_issues").fetchone()[0] == "SOURCE_AVAILABILITY_REQUIRED"
+        # Replay the same provider-shaped data with explicit synthetic edition times.
+        times = dict(published_at="2025-03-31T20:05Z", received_at="2025-03-31T20:10Z")
+        fetch_data.upsert_prices(conn, closes, **times)
+        fetch_data.upsert_fred_series(conn, fetch_data.FRED_SERIES, fred, **times)
+
+    assert daily_job.run(db, now=decision) == 0
+    with sqlite3.connect(db) as conn:
+        assert conn.execute("SELECT signal_date,is_month_end FROM live_signal_snapshots").fetchall() == [("2025-03-31", 1)]
