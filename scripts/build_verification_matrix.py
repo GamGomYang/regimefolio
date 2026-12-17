@@ -1,5 +1,7 @@
 """Join the audit manifest to recorded offline test coverage; no gate promotion."""
 import argparse
+import sys
+import subprocess
 import hashlib
 import json
 from collections import Counter
@@ -7,6 +9,8 @@ from xml.etree import ElementTree
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT))
+from verification_identity import identity
 audit = json.loads((ROOT/'docs/verification/test-matrix.json').read_text())
 nodes = {
     'T01':['tests/test_execution_crash_concurrency.py::test_100_rounds_four_processes_no_duplicate_orders'],
@@ -36,10 +40,31 @@ add('T21','verification_p0','t21_unauthenticated_mode_cannot_recover')
 add('T22','verification_p0','t22_expiry_at_commit_rolls_back','t22_admin_during_stream_rejected','t22_expired_without_successor')
 add('T25','verification_p0','t25_superseded_scan','t25_fill_before_publish','t25_watermark_change')
 
+add('T02','phase_strategy','t02_inputs','t02_regimes')
+add('T03','phase_strategy','t03_equal_paths','t03_scale_prefix_momentum')
+add('T04','phase_strategy','t04_calendar','t04_late')
+add('T05','phase_strategy','t05_vintage','t05_no_time')
+add('T06','phase_strategy','t06_drift')
+
+add('T04','phase_strategy','t04_confirmation_after_open')
+add('T13','phase_execution','t13_plain_text_correction_is_not_authority','t13_fixed_cut',*[f't13_transitions[path{i}]' for i in range(5)])
+add('T19','phase_execution','t19_daily_history','t19_partial_limit','t19_late_fill')
+add('T22','phase_execution','t22_unprivileged_admin','t22_admin_expiry',
+    *[f't22_replaced_writer[{k}]' for k in ('bind','observe','ingest','ack','recover','scan')])
+add('T24','phase_execution','t24_backup_paths[engine]','t24_backup_paths[daily]','t24_old_backup','t24_rotation_fences_original')
+
 parser = argparse.ArgumentParser()
 parser.add_argument('--junit',type=Path,required=True)
 report = parser.parse_args().junit.read_bytes()
-cases = ElementTree.fromstring(report).findall('.//testcase')
+tree = ElementTree.fromstring(report)
+revision = identity()
+recorded = [p.get('value') for p in tree.findall(".//testsuite/properties/property[@name='source_revision']")]
+if recorded != [revision] or revision.startswith('unversioned'):
+    raise SystemExit('Missing or stale source revision')
+cases = tree.findall('.//testcase')
+collection = subprocess.run([sys.executable,'-m','pytest','--collect-only','-q','tests'],
+                            cwd=ROOT,check=True,capture_output=True,text=True)
+expected = Counter(line for line in collection.stdout.splitlines() if line.startswith('tests/') and '::' in line)
 seen = Counter()
 passed = set()
 for case in cases:
@@ -48,10 +73,10 @@ for case in cases:
     if all(case.find(tag) is None for tag in ('failure','error','skipped')):
         passed.add(node)
 invalid = sorted(n for group in nodes.values() for n in group if seen[n]!=1 or n not in passed)
-if invalid or len(cases)!=len(passed):
+if not expected or expected != seen or invalid or len(cases)!=len(passed):
     raise SystemExit('Incomplete, duplicate or unsuccessful JUnit evidence '+str(invalid))
-external = {'T08':'AsyncAPI original and token issuer contract unavailable',
-            'T12':'AsyncAPI original unavailable',
+external = {'T08':'Token issuer contract unverified',
+            'T12':'AsyncAPI 1.2.3 historical evidence only, gap recovery unverified',
             'T15':'independent currency balances unavailable',
             'T16':'stable transaction ID and independent balance unavailable',
             'T21':'production receipt authentication unavailable',
@@ -66,7 +91,7 @@ for item in audit:
     rows.append({'test_id':key,'invariant_id':item['invariant_id'],
                  'status':status,'test_nodes':nodes.get(key,[]),
                  'junit_sha256':hashlib.sha256(report).hexdigest(),
-                 'command':'.venv/bin/python -m pytest -q tests --tb=short --disable-warnings --junitxml=../final.xml',
+                 'source_revision':revision,
                  'run_result':f'{len(passed)} passed in report, listed nodes passed' if key in nodes else 'not run as specified',
                  'verified_scope':'targeted synthetic case only' if key in partial else 'none',
                  'remaining_constraint':external.get(key,'full independent oracle and manifest criteria not implemented')})

@@ -1,0 +1,1234 @@
+{
+  "head": "359afb63e31f63271577a47383397e37fdcd9804",
+  "source_revision": "359afb63e31f63271577a47383397e37fdcd9804-84e2865e67b6a168986381b26d60657eed1d3a136f64a297d59bb90b1a2a7a5c",
+  "start": "main, six untracked phase-next review files, no tracked or staged changes",
+  "decision": "READY_FOR_INDEPENDENT_REAUDIT",
+  "gates": {
+    "G0": "NO-GO",
+    "G1": "NO-GO",
+    "G2": "NO-GO",
+    "G3": "NO-GO",
+    "G4": "NO-GO",
+    "G5": "NO-GO",
+    "G6": "NO-GO",
+    "G7": "NO-GO",
+    "G8": "NO-GO",
+    "G9": "NO-GO"
+  },
+  "live": false,
+  "source_files": {
+    "backtest.py": "67c3f1660e99ca19f6a0bf4c82e039a53bd204f82f14d04894faa39279d7d9d1",
+    "broker/execution.py": "ed7a06f72a8f4b4e3a0a751c0bfdc40d4464f53c0295bd14db2367a119c2f293",
+    "broker/ledger.py": "518ca911636d7c401ef278fb17df645e270a97e65ba21e20a6fc8ce5cc8e7b7f",
+    "execution_cli.py": "71debaea50b8f412025ce01eb488e4316e1284ee0d80254ee2d1d44988c566dd",
+    "fetch_data.py": "e44072c2240ac29a8a757332e719a7cdd868472f68a55cb9154ae3286f56ed21",
+    "live_core.py": "da22137bfa200d4cbf469c6fb2f1fd07280be554303acaf0808a3143bb1e305f",
+    "scripts/build_verification_matrix.py": "464a618c5ffd530fa1bec6ff33438ec33a7393d2f376f9ce4ec416cdd9962ff6",
+    "scripts/mutation_runner.py": "5feb0a5023b27c15abdef04885d55a00971f14ce9de274492740d41c0dd1bd04",
+    "tests/conftest.py": "3851d550e4280cf4c6d5ed2c5efd974422d9824e5fb06622bbdc92cdaf1b0018",
+    "tests/reference/order_model.py": "e931d28fb8538c9bd6e64cd890885a6b85aed2f743db7b66362fe362e2d26fb3",
+    "tests/test_execution_ledger.py": "32bdba2d9f6b2e35297fa4e91b7d1e2c6ca49e10a972f491a0b93f6b10a93457",
+    "tests/test_live_blackbox.py": "30ba6b1d2cc439b217ae55b2148a456f3c0fdb5b4c38b3bd7de1a30e51b65e5b",
+    "broker/witness.py": "cbc0e9ec26235b7b734199571bdbc3bc13ec3666378afa2ec8642d7deb8f988f",
+    "scripts/check_phase_next_mutations.py": "0f471bea67baaaeb7b81a82dbfd34d15e767079c7d0dfb89e368fcdeaac54bbb",
+    "signal_math.py": "7c83efb16f21d6686436fc58336e16d4ff4d2e9bed8d47b1470d12ff37555e11",
+    "tests/reference/strategy.py": "2f25e68ac81b6259e264dd9484654545f9d743758333c941301a608ff180fa18",
+    "tests/test_phase_execution.py": "2a8f73e01f08beb18a1b28871d31e50f3d50525f24ec8ffa6b22afa175e28ef0",
+    "tests/test_phase_strategy.py": "599b4ee825636159e35bd02147b0eccfec1aef35a26aff560e2702b8f9f7b3a9",
+    "verification_identity.py": "d1a169d88983c0e27432287b14a2b9f63b38126ef629e1a41d49447e3e6de242",
+    "vintages.py": "46f2efa09147a3bc48d69f39f1dcf1b50ac3c097f75d698b5ad51196f267ad8d",
+    "broker/engine.py": "8f2b92f826100b3ca47aed9a81cfb01d1ee160ad91d9dd11ca9b035090bbffa4"
+  },
+  "initial_red": {
+    "strategy": [
+      {
+        "node": "tests/test_phase_strategy.py::test_t02_inputs",
+        "reason": "Failed: DID NOT RAISE SafetyError"
+      },
+      {
+        "node": "tests/test_phase_strategy.py::test_t03_equal_paths",
+        "reason": "assert not np.True_\n +  where np.True_ = any()\n +    where any = 2024-10-04    True\\n2024-10-07    T"
+      },
+      {
+        "node": "tests/test_phase_strategy.py::test_t04_late",
+        "reason": "assert 40 == 0"
+      },
+      {
+        "node": "tests/test_phase_strategy.py::test_t05_vintage",
+        "reason": "TypeError: upsert_fred_series() got an unexpected keyword argument 'published_at'"
+      },
+      {
+        "node": "tests/test_phase_strategy.py::test_t05_no_time",
+        "reason": "Failed: DID NOT RAISE SafetyError"
+      },
+      {
+        "node": "tests/test_phase_strategy.py::test_t06_drift",
+        "reason": "assert 1498.5 == 1498.0005 ± 0.001498\n  \n  comparison failed\n  Obtained: 1498.5\n  Expected: 1498.000"
+      }
+    ],
+    "execution": [
+      {
+        "node": "tests/test_phase_execution.py::test_t13_fixed_cut",
+        "reason": "AssertionError: assert Fraction(-500, 1) == ((-(2 + 3) * 100) - 1)\n +  where Fraction(-500, 1) = Q('"
+      },
+      {
+        "node": "tests/test_phase_execution.py::test_t22_unprivileged_admin",
+        "reason": "Failed: DID NOT RAISE SafetyError"
+      },
+      {
+        "node": "tests/test_phase_execution.py::test_t24_old_backup",
+        "reason": "Failed: DID NOT RAISE SafetyError"
+      },
+      {
+        "node": "tests/test_phase_execution.py::test_t19_daily_history",
+        "reason": "Failed: DID NOT RAISE SafetyError"
+      },
+      {
+        "node": "tests/test_phase_execution.py::test_t19_partial_limit",
+        "reason": "Failed: DID NOT RAISE SafetyError"
+      }
+    ],
+    "additional": [
+      "test_t13_plain_text_correction_is_not_authority",
+      "test_t24_backup_paths[engine]",
+      "test_t24_backup_paths[daily]"
+    ]
+  },
+  "junit_sha256": "b147ecf40281f75179ab4333d04e19b479e3d2c7627074668e1f99c7108741d0",
+  "passed": 262,
+  "failed": 0,
+  "errors": 0,
+  "skipped": 0,
+  "seconds": "36.720",
+  "nodes": [
+    "tests/test_execution_cli.py::test_cli_initializes_dedicated_db_and_blocks_implicit_write",
+    "tests/test_execution_cli.py::test_restore_requires_fresh_stream_and_reconciliation",
+    "tests/test_execution_cli.py::test_init_rollback_on_baseline_failure",
+    "tests/test_execution_crash_concurrency.py::test_100_rounds_four_processes_no_duplicate_orders",
+    "tests/test_execution_crash_concurrency.py::test_restart_at_durable_boundaries[before_dispatch]",
+    "tests/test_execution_crash_concurrency.py::test_restart_at_durable_boundaries[before_send]",
+    "tests/test_execution_crash_concurrency.py::test_restart_at_durable_boundaries[after_remote]",
+    "tests/test_execution_crash_concurrency.py::test_restart_at_durable_boundaries[after_ack]",
+    "tests/test_execution_ledger.py::test_cumulative_and_cross_channel_dedup",
+    "tests/test_execution_ledger.py::test_ws_has_no_execution_timestamp",
+    "tests/test_execution_ledger.py::test_1000_seeded_duplicate_reverse_sequences",
+    "tests/test_execution_ledger.py::test_rest_regression_requires_evidence",
+    "tests/test_execution_ledger.py::test_fee_only_update_then_refund",
+    "tests/test_execution_ledger.py::test_unknown_costs_block_reconciliation",
+    "tests/test_execution_ledger.py::test_terminal_partial_fills_are_preserved[CANCELED]",
+    "tests/test_execution_ledger.py::test_terminal_partial_fills_are_preserved[REJECTED]",
+    "tests/test_execution_ledger.py::test_terminal_partial_fills_are_preserved[REPLACED]",
+    "tests/test_execution_ledger.py::test_settlement_date_and_initial_pending",
+    "tests/test_execution_ledger.py::test_statement_movements_fx_and_duplicate",
+    "tests/test_execution_ledger.py::test_statement_conflict_preserves_original_and_blocks",
+    "tests/test_execution_ledger.py::test_correction_and_corporate_action",
+    "tests/test_execution_ledger.py::test_movement_rollback_on_storage_failure",
+    "tests/test_execution_ledger.py::test_observation_and_projection_atomic",
+    "tests/test_execution_ledger.py::test_open_order_baseline_counts_only_new_fills",
+    "tests/test_execution_ledger.py::test_replacement_accounting_contract[INDEPENDENT-3-5]",
+    "tests/test_execution_ledger.py::test_replacement_accounting_contract[CARRY_FORWARD-5-5]",
+    "tests/test_execution_ledger.py::test_cancel_record_is_not_second_execution",
+    "tests/test_execution_ledger.py::test_cash_currency_and_provenance_required",
+    "tests/test_execution_ledger.py::test_partial_settlement_does_not_settle_later_fill",
+    "tests/test_execution_ledger.py::test_buying_power_cannot_replace_cash_statement",
+    "tests/test_execution_ledger.py::test_rebuild_projection_preserves_evidenced_correction",
+    "tests/test_execution_service.py::test_create_ack_is_not_fill_and_repeated_call_not_resent",
+    "tests/test_execution_service.py::test_unknown_create_never_automatically_retries",
+    "tests/test_execution_service.py::test_recovery_rejects_unverified_receipt",
+    "tests/test_execution_service.py::test_cancel_operation_id_and_original_preserved",
+    "tests/test_execution_service.py::test_cancel_rejection_restores_original",
+    "tests/test_execution_service.py::test_cancel_unknown_does_not_retry",
+    "tests/test_execution_service.py::test_price_modification_links_new_order",
+    "tests/test_execution_service.py::test_replace_rejected_keeps_original_order",
+    "tests/test_execution_service.py::test_unknown_replace_blocks_new_replacement",
+    "tests/test_execution_service.py::test_us_quantity_modify_and_unverified_contract_block",
+    "tests/test_execution_service.py::test_stream_and_ledger_gates_block_create",
+    "tests/test_execution_service.py::test_atomic_claim_and_operation_creation",
+    "tests/test_execution_service.py::test_write_adapter_payloads_and_single_attempt",
+    "tests/test_execution_service.py::test_write_errors_never_retry[401]",
+    "tests/test_execution_service.py::test_write_errors_never_retry[409]",
+    "tests/test_execution_service.py::test_write_errors_never_retry[422]",
+    "tests/test_execution_service.py::test_write_errors_never_retry[429]",
+    "tests/test_execution_service.py::test_write_errors_never_retry[500]",
+    "tests/test_execution_service.py::test_write_errors_never_retry[503]",
+    "tests/test_execution_service.py::test_actual_market_provenance_mismatch_blocks_before_post",
+    "tests/test_execution_service.py::test_daily_snapshot_does_not_invalidate_monthly_modify",
+    "tests/test_execution_service.py::test_replacement_chain_overfill_preserved_and_blocked",
+    "tests/test_execution_service.py::test_ready_checks_stream",
+    "tests/test_live_blackbox.py::test_end_to_end_live_job_is_idempotent",
+    "tests/test_live_blackbox.py::test_market_validation_blocks_missing_latest_ticker",
+    "tests/test_live_ui.py::test_manual_trade_failure_in_ui_does_not_persist",
+    "tests/test_order_engine.py::test_normal_order_fill_duplicate_and_cash_separation",
+    "tests/test_order_engine.py::test_lost_response_no_retry_even_after_restart",
+    "tests/test_order_engine.py::test_unknown_unfindable_stays_blocked",
+    "tests/test_order_engine.py::test_partial_cancel_late_fill_and_reverse_terminal",
+    "tests/test_order_engine.py::test_fill_permutations[sequence0]",
+    "tests/test_order_engine.py::test_fill_permutations[sequence1]",
+    "tests/test_order_engine.py::test_anomalous_actual_fill_preserved_and_account_stopped",
+    "tests/test_order_engine.py::test_conflicting_fill_id_blocks_account",
+    "tests/test_order_engine.py::test_invalid_quotes_never_submit[quote0-STALE]",
+    "tests/test_order_engine.py::test_invalid_quotes_never_submit[quote1-FUTURE]",
+    "tests/test_order_engine.py::test_invalid_quotes_never_submit[quote2-DEVIATION]",
+    "tests/test_order_engine.py::test_invalid_quotes_never_submit[quote3-MISMATCH]",
+    "tests/test_order_engine.py::test_invalid_quotes_never_submit[quote4-MISMATCH]",
+    "tests/test_order_engine.py::test_invalid_quotes_never_submit[quote5-NUMBER]",
+    "tests/test_order_engine.py::test_exact_quote_age_boundary_allowed",
+    "tests/test_order_engine.py::test_stop_and_mismatch_block_new_orders",
+    "tests/test_order_engine.py::test_external_open_order_blocks_account",
+    "tests/test_order_engine.py::test_order_increment_validation[1.5-100]",
+    "tests/test_order_engine.py::test_order_increment_validation[1-100.001]",
+    "tests/test_order_engine.py::test_order_increment_validation[1-0.00001]",
+    "tests/test_order_engine.py::test_order_increment_validation[0-100]",
+    "tests/test_order_engine.py::test_order_increment_validation[NaN-100]",
+    "tests/test_order_engine.py::test_intent_conflict",
+    "tests/test_order_engine.py::test_buying_power_buffer",
+    "tests/test_order_engine.py::test_order_limit",
+    "tests/test_order_engine.py::test_daily_limit",
+    "tests/test_order_engine.py::test_signal_revision_blocks_transmission",
+    "tests/test_order_engine.py::test_live_transport_not_allowed",
+    "tests/test_order_engine.py::test_stale_account_blocks",
+    "tests/test_order_engine.py::test_market_closed",
+    "tests/test_order_engine.py::test_backup_restores_blocked_and_preserves_orders",
+    "tests/test_order_engine.py::test_four_processes_submit_once[0]",
+    "tests/test_order_engine.py::test_four_processes_submit_once[1]",
+    "tests/test_order_engine.py::test_four_processes_submit_once[2]",
+    "tests/test_order_engine.py::test_process_crash_after_remote_acceptance",
+    "tests/test_order_engine.py::test_anomaly_cannot_be_cleared_by_matching_holdings",
+    "tests/test_order_engine.py::test_storage_failure_prevents_remote_submission",
+    "tests/test_order_engine.py::test_post_acceptance_storage_failure_leaves_recoverable_state",
+    "tests/test_order_engine.py::test_pending_buy_reservation_blocks_second_intent",
+    "tests/test_order_engine.py::test_sellable_quantity_and_actual_sell",
+    "tests/test_order_engine.py::test_rejected_order_preserves_partial_fill",
+    "tests/test_order_stream.py::test_real_websocket_ack_heartbeat_and_fill",
+    "tests/test_order_stream.py::test_rejected_subscription_cannot_be_ready",
+    "tests/test_order_stream.py::test_missing_pong_disconnects",
+    "tests/test_order_stream.py::test_other_account_event_rejected",
+    "tests/test_order_stream.py::test_unknown_event_preserves_snapshot_and_blocks",
+    "tests/test_order_stream.py::test_sync_failure_never_ready",
+    "tests/test_order_stream.py::test_disconnect_then_rest_catches_missing_fill",
+    "tests/test_order_stream.py::test_events_during_rest_scan_are_drained_then_rescanned",
+    "tests/test_order_stream.py::test_backpressure_bounded_queue_forces_resync",
+    "tests/test_order_stream.py::test_single_consumer_lease",
+    "tests/test_order_stream.py::test_service_ws_rest_ledger_integration",
+    "tests/test_phase_execution.py::test_t13_fixed_cut",
+    "tests/test_phase_execution.py::test_t22_unprivileged_admin",
+    "tests/test_phase_execution.py::test_t24_old_backup",
+    "tests/test_phase_execution.py::test_t19_daily_history",
+    "tests/test_phase_execution.py::test_t19_partial_limit",
+    "tests/test_phase_execution.py::test_t19_late_fill",
+    "tests/test_phase_execution.py::test_t13_transitions[path0]",
+    "tests/test_phase_execution.py::test_t13_transitions[path1]",
+    "tests/test_phase_execution.py::test_t13_transitions[path2]",
+    "tests/test_phase_execution.py::test_t13_transitions[path3]",
+    "tests/test_phase_execution.py::test_t13_transitions[path4]",
+    "tests/test_phase_execution.py::test_t24_rotation_fences_original",
+    "tests/test_phase_execution.py::test_t22_admin_expiry",
+    "tests/test_phase_execution.py::test_t22_replaced_writer[bind]",
+    "tests/test_phase_execution.py::test_t22_replaced_writer[observe]",
+    "tests/test_phase_execution.py::test_t22_replaced_writer[ingest]",
+    "tests/test_phase_execution.py::test_t22_replaced_writer[ack]",
+    "tests/test_phase_execution.py::test_t22_replaced_writer[recover]",
+    "tests/test_phase_execution.py::test_t22_replaced_writer[scan]",
+    "tests/test_phase_execution.py::test_t13_plain_text_correction_is_not_authority",
+    "tests/test_phase_execution.py::test_t24_backup_paths[engine]",
+    "tests/test_phase_execution.py::test_t24_backup_paths[daily]",
+    "tests/test_phase_strategy.py::test_t02_inputs",
+    "tests/test_phase_strategy.py::test_t02_regimes",
+    "tests/test_phase_strategy.py::test_t03_equal_paths",
+    "tests/test_phase_strategy.py::test_t03_scale_prefix_momentum",
+    "tests/test_phase_strategy.py::test_t04_calendar",
+    "tests/test_phase_strategy.py::test_t04_late",
+    "tests/test_phase_strategy.py::test_t05_vintage",
+    "tests/test_phase_strategy.py::test_t05_no_time",
+    "tests/test_phase_strategy.py::test_t06_drift",
+    "tests/test_phase_strategy.py::test_t04_confirmation_after_open",
+    "tests/test_read_model.py::test_sync_deduplicates_order_observations_and_allowlists",
+    "tests/test_read_model.py::test_execution_snapshots_preserved_not_invented_as_individual_fills",
+    "tests/test_read_model.py::test_unknown_order_status_preserved_and_flagged",
+    "tests/test_read_model.py::test_account_authorization",
+    "tests/test_read_model.py::test_preview_never_submits",
+    "tests/test_read_model.py::test_preview_blocks_unsafe_state[stale]",
+    "tests/test_read_model.py::test_preview_blocks_unsafe_state[open]",
+    "tests/test_read_model.py::test_preview_blocks_unsafe_state[fractional]",
+    "tests/test_read_model.py::test_preview_blocks_unsafe_state[cash]",
+    "tests/test_read_model.py::test_preview_blocks_unsafe_state[review]",
+    "tests/test_reference_model.py::test_seeded_cumulative_book_vs_independent_fraction_model",
+    "tests/test_reference_model.py::test_amount_regression_with_progress",
+    "tests/test_reference_model.py::test_replayed_fee_requires_dispute",
+    "tests/test_reference_model.py::test_independent_two_orders_settlement_fx",
+    "tests/test_safety_regressions.py::test_stale_price_and_macro_block",
+    "tests/test_safety_regressions.py::test_invalid_price_block[0]",
+    "tests/test_safety_regressions.py::test_invalid_price_block[-1]",
+    "tests/test_safety_regressions.py::test_invalid_price_block[inf]",
+    "tests/test_safety_regressions.py::test_history_gap_block",
+    "tests/test_safety_regressions.py::test_empty_market_is_structured_error",
+    "tests/test_safety_regressions.py::test_fred_observation_on_nonprice_day_preserved",
+    "tests/test_safety_regressions.py::test_close_boundary[2025-03-31T19:59:00Z-0]",
+    "tests/test_safety_regressions.py::test_close_boundary[2025-03-31T20:14:59Z-0]",
+    "tests/test_safety_regressions.py::test_close_boundary[2025-03-31T20:15:00Z-1]",
+    "tests/test_safety_regressions.py::test_revision_preserves_frozen_signal",
+    "tests/test_safety_regressions.py::test_insufficient_cash_rolls_back",
+    "tests/test_safety_regressions.py::test_failure_mid_nav_save_rolls_back",
+    "tests/test_safety_regressions.py::test_manual_duplicate_and_key_conflict",
+    "tests/test_safety_regressions.py::test_invalid_manual_numbers[quantity-nan]",
+    "tests/test_safety_regressions.py::test_invalid_manual_numbers[quantity-inf]",
+    "tests/test_safety_regressions.py::test_invalid_manual_numbers[price-0]",
+    "tests/test_safety_regressions.py::test_invalid_manual_numbers[fee--1]",
+    "tests/test_safety_regressions.py::test_weekend_rejected",
+    "tests/test_safety_regressions.py::test_korean_timestamp_normalizes_to_us_trade_day",
+    "tests/test_safety_regressions.py::test_legacy_nonprice_date_accounted_and_marked",
+    "tests/test_safety_regressions.py::test_invalid_settings[initial_capital-0]",
+    "tests/test_safety_regressions.py::test_invalid_settings[initial_capital-NaN]",
+    "tests/test_safety_regressions.py::test_invalid_settings[shadow_cost_bp-5000]",
+    "tests/test_safety_regressions.py::test_invalid_settings[shadow_cost_bp--1]",
+    "tests/test_safety_regressions.py::test_invalid_settings[live_start_date-bad]",
+    "tests/test_safety_regressions.py::test_initialization_preserves_legacy",
+    "tests/test_safety_regressions.py::test_early_close_and_dst_calendar",
+    "tests/test_safety_regressions.py::test_settings_and_nav_rollback_together",
+    "tests/test_safety_regressions.py::test_ingestion_records_source_and_rejects_infinity",
+    "tests/test_safety_regressions.py::test_multiple_trades_same_day_are_applied_once",
+    "tests/test_safety_regressions.py::test_entire_missing_trading_session_blocks",
+    "tests/test_safety_regressions.py::test_daily_backup_disables_broker_accounts",
+    "tests/test_safety_regressions.py::test_rollback_visible_to_observer",
+    "tests/test_security.py::test_exception_body_is_not_public",
+    "tests/test_security.py::test_database_permissions_and_symlink",
+    "tests/test_security.py::test_scanner_detects_without_printing_value",
+    "tests/test_security.py::test_staged_scan_uses_index",
+    "tests/test_security.py::test_gitignore_protects_runtime_files",
+    "tests/test_security.py::test_engine_ledger_and_backup_are_private",
+    "tests/test_target_guard.py::test_exact_target_and_excess_or_reverse",
+    "tests/test_target_guard.py::test_pending_buy_consumes_target_and_stale_blocks",
+    "tests/test_target_guard.py::test_sell_before_buy_and_settled_cash",
+    "tests/test_target_guard.py::test_quantity_cap_independent_of_cash_limit",
+    "tests/test_target_guard.py::test_reverse_with_sellable",
+    "tests/test_target_guard.py::test_reserved_limit_and_unsettled",
+    "tests/test_target_guard.py::test_exact_floor_and_tick",
+    "tests/test_toss_client.py::test_accounts_prices_and_headers",
+    "tests/test_toss_client.py::test_pagination_deduplicates_overlap_and_sends_account",
+    "tests/test_toss_client.py::test_pagination_cycle_rejected",
+    "tests/test_toss_client.py::test_get_retries_bounded[429]",
+    "tests/test_toss_client.py::test_get_retries_bounded[500]",
+    "tests/test_toss_client.py::test_get_retries_bounded[502]",
+    "tests/test_toss_client.py::test_get_retries_bounded[503]",
+    "tests/test_toss_client.py::test_get_retries_bounded[504]",
+    "tests/test_toss_client.py::test_network_error_redacted_and_bounded",
+    "tests/test_toss_client.py::test_auth_error_no_infinite_refresh[401]",
+    "tests/test_toss_client.py::test_auth_error_no_infinite_refresh[403]",
+    "tests/test_toss_client.py::test_bad_response_rejected[bad json]",
+    "tests/test_toss_client.py::test_bad_response_rejected[[]]",
+    "tests/test_toss_client.py::test_bad_response_rejected[{\"error\":\"fake\"}]",
+    "tests/test_toss_client.py::test_bad_response_rejected[{\"result\":null}]",
+    "tests/test_toss_client.py::test_bad_response_rejected[sha256=7811823a906bc85a0cff106b91faaa20c885c702009d26470d635fc18c1e0e42]",
+    "tests/test_toss_client.py::test_invalid_quote_values[NaN]",
+    "tests/test_toss_client.py::test_invalid_quote_values[Infinity]",
+    "tests/test_toss_client.py::test_invalid_quote_values[-1]",
+    "tests/test_toss_client.py::test_invalid_quote_values[0]",
+    "tests/test_toss_client.py::test_missing_quote_blocks",
+    "tests/test_toss_client.py::test_order_identity_mismatch",
+    "tests/test_toss_client.py::test_unsupported_live_methods_make_no_request",
+    "tests/test_toss_client.py::test_concurrent_auth_refresh_once",
+    "tests/test_toss_client.py::test_expiring_token_refreshed",
+    "tests/test_toss_client.py::test_redirects_disabled",
+    "tests/test_toss_client.py::test_read_only_http_blackbox",
+    "tests/test_toss_client.py::test_missing_credentials_without_network",
+    "tests/test_toss_client.py::test_missing_account_without_auth_request",
+    "tests/test_toss_client.py::test_bad_auth_schema[auth0]",
+    "tests/test_toss_client.py::test_bad_auth_schema[auth1]",
+    "tests/test_toss_client.py::test_bad_auth_schema[auth2]",
+    "tests/test_toss_client.py::test_valid_payload_disabled_at_wire",
+    "tests/test_toss_client.py::test_quote_field_rejection[change0]",
+    "tests/test_toss_client.py::test_quote_field_rejection[change1]",
+    "tests/test_toss_client.py::test_quote_field_rejection[change2]",
+    "tests/test_verification_p0.py::test_t18_halt_before_dispatch_sends_nothing",
+    "tests/test_verification_p0.py::test_t13_old_rest_digest_after_progress_blocks",
+    "tests/test_verification_p0.py::test_t09_missing_observation_time_is_rejected",
+    "tests/test_verification_p0.py::test_t21_foreign_operation_rejected_before_broker_query",
+    "tests/test_verification_p0.py::test_t25_failed_power_scan_invalidates_previous_snapshot",
+    "tests/test_verification_p0.py::test_t22_old_stream_owner_cannot_change_ledger",
+    "tests/test_verification_p0.py::test_t21_local_receipt_without_external_verifier_stays_unknown",
+    "tests/test_verification_p0.py::test_t18_dispatch_right_cannot_be_consumed_twice",
+    "tests/test_verification_p0.py::test_t25_superseded_scan",
+    "tests/test_verification_p0.py::test_t25_fill_before_publish",
+    "tests/test_verification_p0.py::test_t22_expired_without_successor",
+    "tests/test_verification_p0.py::test_t18_revised_plan",
+    "tests/test_verification_p0.py::test_t19_changed_epoch_aborts",
+    "tests/test_verification_p0.py::test_t18_old_plan_after_rescan",
+    "tests/test_verification_p0.py::test_t25_watermark_change",
+    "tests/test_verification_p0.py::test_t07_missing_valuation[CREATE]",
+    "tests/test_verification_p0.py::test_t07_missing_valuation[MODIFY]",
+    "tests/test_verification_p0.py::test_t21_unauthenticated_mode_cannot_recover",
+    "tests/test_verification_p0.py::test_t22_expiry_at_commit_rolls_back",
+    "tests/test_verification_p0.py::test_t22_admin_during_stream_rejected",
+    "tests/test_verification_p0.py::test_t20_abort_cancel_is_not_unknown",
+    "tests/test_verification_transactions.py::test_t16_short_page_with_next_cursor_and_cash_direction",
+    "tests/test_verification_transactions.py::test_t16_repeated_cursor_discards_partial_scan",
+    "tests/test_verification_transactions.py::test_t16_pending_and_cancellation_do_not_certify_balance"
+  ],
+  "matrix": [
+    {
+      "test_id": "T01",
+      "invariant_id": [
+        "INV-11"
+      ],
+      "status": "BLOCKED",
+      "test_nodes": [
+        "tests/test_execution_crash_concurrency.py::test_100_rounds_four_processes_no_duplicate_orders"
+      ],
+      "junit_sha256": "b147ecf40281f75179ab4333d04e19b479e3d2c7627074668e1f99c7108741d0",
+      "source_revision": "359afb63e31f63271577a47383397e37fdcd9804-84e2865e67b6a168986381b26d60657eed1d3a136f64a297d59bb90b1a2a7a5c",
+      "run_result": "262 passed in report, listed nodes passed",
+      "verified_scope": "targeted synthetic case only",
+      "remaining_constraint": "full independent oracle and manifest criteria not implemented",
+      "prior": "BLOCKED"
+    },
+    {
+      "test_id": "T02",
+      "invariant_id": [
+        "INV-11"
+      ],
+      "status": "BLOCKED",
+      "test_nodes": [
+        "tests/test_phase_strategy.py::test_t02_inputs",
+        "tests/test_phase_strategy.py::test_t02_regimes"
+      ],
+      "junit_sha256": "b147ecf40281f75179ab4333d04e19b479e3d2c7627074668e1f99c7108741d0",
+      "source_revision": "359afb63e31f63271577a47383397e37fdcd9804-84e2865e67b6a168986381b26d60657eed1d3a136f64a297d59bb90b1a2a7a5c",
+      "run_result": "262 passed in report, listed nodes passed",
+      "verified_scope": "targeted synthetic case only",
+      "remaining_constraint": "full independent oracle and manifest criteria not implemented",
+      "prior": "NOT_IMPLEMENTED"
+    },
+    {
+      "test_id": "T03",
+      "invariant_id": [
+        "INV-11"
+      ],
+      "status": "BLOCKED",
+      "test_nodes": [
+        "tests/test_phase_strategy.py::test_t03_equal_paths",
+        "tests/test_phase_strategy.py::test_t03_scale_prefix_momentum"
+      ],
+      "junit_sha256": "b147ecf40281f75179ab4333d04e19b479e3d2c7627074668e1f99c7108741d0",
+      "source_revision": "359afb63e31f63271577a47383397e37fdcd9804-84e2865e67b6a168986381b26d60657eed1d3a136f64a297d59bb90b1a2a7a5c",
+      "run_result": "262 passed in report, listed nodes passed",
+      "verified_scope": "targeted synthetic case only",
+      "remaining_constraint": "full independent oracle and manifest criteria not implemented",
+      "prior": "NOT_IMPLEMENTED"
+    },
+    {
+      "test_id": "T04",
+      "invariant_id": [
+        "INV-07",
+        "INV-11"
+      ],
+      "status": "BLOCKED",
+      "test_nodes": [
+        "tests/test_phase_strategy.py::test_t04_calendar",
+        "tests/test_phase_strategy.py::test_t04_late",
+        "tests/test_phase_strategy.py::test_t04_confirmation_after_open"
+      ],
+      "junit_sha256": "b147ecf40281f75179ab4333d04e19b479e3d2c7627074668e1f99c7108741d0",
+      "source_revision": "359afb63e31f63271577a47383397e37fdcd9804-84e2865e67b6a168986381b26d60657eed1d3a136f64a297d59bb90b1a2a7a5c",
+      "run_result": "262 passed in report, listed nodes passed",
+      "verified_scope": "targeted synthetic case only",
+      "remaining_constraint": "full independent oracle and manifest criteria not implemented",
+      "prior": "NOT_IMPLEMENTED"
+    },
+    {
+      "test_id": "T05",
+      "invariant_id": [
+        "INV-11"
+      ],
+      "status": "BLOCKED",
+      "test_nodes": [
+        "tests/test_phase_strategy.py::test_t05_vintage",
+        "tests/test_phase_strategy.py::test_t05_no_time"
+      ],
+      "junit_sha256": "b147ecf40281f75179ab4333d04e19b479e3d2c7627074668e1f99c7108741d0",
+      "source_revision": "359afb63e31f63271577a47383397e37fdcd9804-84e2865e67b6a168986381b26d60657eed1d3a136f64a297d59bb90b1a2a7a5c",
+      "run_result": "262 passed in report, listed nodes passed",
+      "verified_scope": "targeted synthetic case only",
+      "remaining_constraint": "full independent oracle and manifest criteria not implemented",
+      "prior": "NOT_IMPLEMENTED"
+    },
+    {
+      "test_id": "T06",
+      "invariant_id": [
+        "INV-05",
+        "INV-12"
+      ],
+      "status": "BLOCKED",
+      "test_nodes": [
+        "tests/test_phase_strategy.py::test_t06_drift"
+      ],
+      "junit_sha256": "b147ecf40281f75179ab4333d04e19b479e3d2c7627074668e1f99c7108741d0",
+      "source_revision": "359afb63e31f63271577a47383397e37fdcd9804-84e2865e67b6a168986381b26d60657eed1d3a136f64a297d59bb90b1a2a7a5c",
+      "run_result": "262 passed in report, listed nodes passed",
+      "verified_scope": "targeted synthetic case only",
+      "remaining_constraint": "full independent oracle and manifest criteria not implemented",
+      "prior": "NOT_IMPLEMENTED"
+    },
+    {
+      "test_id": "T07",
+      "invariant_id": [
+        "INV-11",
+        "INV-12"
+      ],
+      "status": "BLOCKED",
+      "test_nodes": [
+        "tests/test_target_guard.py::test_exact_target_and_excess_or_reverse",
+        "tests/test_target_guard.py::test_quantity_cap_independent_of_cash_limit",
+        "tests/test_verification_p0.py::test_t07_missing_valuation[CREATE]",
+        "tests/test_verification_p0.py::test_t07_missing_valuation[MODIFY]"
+      ],
+      "junit_sha256": "b147ecf40281f75179ab4333d04e19b479e3d2c7627074668e1f99c7108741d0",
+      "source_revision": "359afb63e31f63271577a47383397e37fdcd9804-84e2865e67b6a168986381b26d60657eed1d3a136f64a297d59bb90b1a2a7a5c",
+      "run_result": "262 passed in report, listed nodes passed",
+      "verified_scope": "targeted synthetic case only",
+      "remaining_constraint": "full independent oracle and manifest criteria not implemented",
+      "prior": "BLOCKED"
+    },
+    {
+      "test_id": "T08",
+      "invariant_id": [
+        "INV-07",
+        "INV-08"
+      ],
+      "status": "BLOCKED",
+      "test_nodes": [],
+      "junit_sha256": "b147ecf40281f75179ab4333d04e19b479e3d2c7627074668e1f99c7108741d0",
+      "source_revision": "359afb63e31f63271577a47383397e37fdcd9804-84e2865e67b6a168986381b26d60657eed1d3a136f64a297d59bb90b1a2a7a5c",
+      "run_result": "not run as specified",
+      "verified_scope": "none",
+      "remaining_constraint": "Token issuer contract unverified",
+      "prior": "BLOCKED"
+    },
+    {
+      "test_id": "T09",
+      "invariant_id": [
+        "INV-07",
+        "INV-12"
+      ],
+      "status": "BLOCKED",
+      "test_nodes": [
+        "tests/test_verification_p0.py::test_t09_missing_observation_time_is_rejected",
+        "tests/test_toss_client.py::test_quote_field_rejection[change0]",
+        "tests/test_toss_client.py::test_quote_field_rejection[change1]",
+        "tests/test_toss_client.py::test_quote_field_rejection[change2]"
+      ],
+      "junit_sha256": "b147ecf40281f75179ab4333d04e19b479e3d2c7627074668e1f99c7108741d0",
+      "source_revision": "359afb63e31f63271577a47383397e37fdcd9804-84e2865e67b6a168986381b26d60657eed1d3a136f64a297d59bb90b1a2a7a5c",
+      "run_result": "262 passed in report, listed nodes passed",
+      "verified_scope": "targeted synthetic case only",
+      "remaining_constraint": "full independent oracle and manifest criteria not implemented",
+      "prior": "BLOCKED"
+    },
+    {
+      "test_id": "T10",
+      "invariant_id": [
+        "INV-05",
+        "INV-08"
+      ],
+      "status": "NOT_IMPLEMENTED",
+      "test_nodes": [],
+      "junit_sha256": "b147ecf40281f75179ab4333d04e19b479e3d2c7627074668e1f99c7108741d0",
+      "source_revision": "359afb63e31f63271577a47383397e37fdcd9804-84e2865e67b6a168986381b26d60657eed1d3a136f64a297d59bb90b1a2a7a5c",
+      "run_result": "not run as specified",
+      "verified_scope": "none",
+      "remaining_constraint": "full independent oracle and manifest criteria not implemented",
+      "prior": "NOT_IMPLEMENTED"
+    },
+    {
+      "test_id": "T11",
+      "invariant_id": [
+        "INV-01",
+        "INV-10"
+      ],
+      "status": "NOT_IMPLEMENTED",
+      "test_nodes": [],
+      "junit_sha256": "b147ecf40281f75179ab4333d04e19b479e3d2c7627074668e1f99c7108741d0",
+      "source_revision": "359afb63e31f63271577a47383397e37fdcd9804-84e2865e67b6a168986381b26d60657eed1d3a136f64a297d59bb90b1a2a7a5c",
+      "run_result": "not run as specified",
+      "verified_scope": "none",
+      "remaining_constraint": "full independent oracle and manifest criteria not implemented",
+      "prior": "NOT_IMPLEMENTED"
+    },
+    {
+      "test_id": "T12",
+      "invariant_id": [
+        "INV-04",
+        "INV-08"
+      ],
+      "status": "BLOCKED",
+      "test_nodes": [],
+      "junit_sha256": "b147ecf40281f75179ab4333d04e19b479e3d2c7627074668e1f99c7108741d0",
+      "source_revision": "359afb63e31f63271577a47383397e37fdcd9804-84e2865e67b6a168986381b26d60657eed1d3a136f64a297d59bb90b1a2a7a5c",
+      "run_result": "not run as specified",
+      "verified_scope": "none",
+      "remaining_constraint": "AsyncAPI 1.2.3 historical evidence only, gap recovery unverified",
+      "prior": "BLOCKED"
+    },
+    {
+      "test_id": "T13",
+      "invariant_id": [
+        "INV-02",
+        "INV-03",
+        "INV-04"
+      ],
+      "status": "BLOCKED",
+      "test_nodes": [
+        "tests/test_verification_p0.py::test_t13_old_rest_digest_after_progress_blocks",
+        "tests/test_reference_model.py::test_seeded_cumulative_book_vs_independent_fraction_model",
+        "tests/test_reference_model.py::test_amount_regression_with_progress",
+        "tests/test_reference_model.py::test_replayed_fee_requires_dispute",
+        "tests/test_reference_model.py::test_independent_two_orders_settlement_fx",
+        "tests/test_phase_execution.py::test_t13_plain_text_correction_is_not_authority",
+        "tests/test_phase_execution.py::test_t13_fixed_cut",
+        "tests/test_phase_execution.py::test_t13_transitions[path0]",
+        "tests/test_phase_execution.py::test_t13_transitions[path1]",
+        "tests/test_phase_execution.py::test_t13_transitions[path2]",
+        "tests/test_phase_execution.py::test_t13_transitions[path3]",
+        "tests/test_phase_execution.py::test_t13_transitions[path4]"
+      ],
+      "junit_sha256": "b147ecf40281f75179ab4333d04e19b479e3d2c7627074668e1f99c7108741d0",
+      "source_revision": "359afb63e31f63271577a47383397e37fdcd9804-84e2865e67b6a168986381b26d60657eed1d3a136f64a297d59bb90b1a2a7a5c",
+      "run_result": "262 passed in report, listed nodes passed",
+      "verified_scope": "targeted synthetic case only",
+      "remaining_constraint": "full independent oracle and manifest criteria not implemented",
+      "prior": "BLOCKED"
+    },
+    {
+      "test_id": "T14",
+      "invariant_id": [
+        "INV-03",
+        "INV-04",
+        "INV-05"
+      ],
+      "status": "NOT_IMPLEMENTED",
+      "test_nodes": [],
+      "junit_sha256": "b147ecf40281f75179ab4333d04e19b479e3d2c7627074668e1f99c7108741d0",
+      "source_revision": "359afb63e31f63271577a47383397e37fdcd9804-84e2865e67b6a168986381b26d60657eed1d3a136f64a297d59bb90b1a2a7a5c",
+      "run_result": "not run as specified",
+      "verified_scope": "none",
+      "remaining_constraint": "full independent oracle and manifest criteria not implemented",
+      "prior": "NOT_IMPLEMENTED"
+    },
+    {
+      "test_id": "T15",
+      "invariant_id": [
+        "INV-05",
+        "INV-06",
+        "INV-07"
+      ],
+      "status": "BLOCKED",
+      "test_nodes": [],
+      "junit_sha256": "b147ecf40281f75179ab4333d04e19b479e3d2c7627074668e1f99c7108741d0",
+      "source_revision": "359afb63e31f63271577a47383397e37fdcd9804-84e2865e67b6a168986381b26d60657eed1d3a136f64a297d59bb90b1a2a7a5c",
+      "run_result": "not run as specified",
+      "verified_scope": "none",
+      "remaining_constraint": "independent currency balances unavailable",
+      "prior": "BLOCKED"
+    },
+    {
+      "test_id": "T16",
+      "invariant_id": [
+        "INV-05",
+        "INV-06"
+      ],
+      "status": "BLOCKED",
+      "test_nodes": [
+        "tests/test_verification_transactions.py::test_t16_short_page_with_next_cursor_and_cash_direction"
+      ],
+      "junit_sha256": "b147ecf40281f75179ab4333d04e19b479e3d2c7627074668e1f99c7108741d0",
+      "source_revision": "359afb63e31f63271577a47383397e37fdcd9804-84e2865e67b6a168986381b26d60657eed1d3a136f64a297d59bb90b1a2a7a5c",
+      "run_result": "262 passed in report, listed nodes passed",
+      "verified_scope": "targeted synthetic case only",
+      "remaining_constraint": "stable transaction ID and independent balance unavailable",
+      "prior": "BLOCKED"
+    },
+    {
+      "test_id": "T17",
+      "invariant_id": [
+        "INV-05",
+        "INV-12"
+      ],
+      "status": "BLOCKED",
+      "test_nodes": [
+        "tests/test_target_guard.py::test_exact_floor_and_tick",
+        "tests/test_target_guard.py::test_reserved_limit_and_unsettled",
+        "tests/test_target_guard.py::test_reverse_with_sellable"
+      ],
+      "junit_sha256": "b147ecf40281f75179ab4333d04e19b479e3d2c7627074668e1f99c7108741d0",
+      "source_revision": "359afb63e31f63271577a47383397e37fdcd9804-84e2865e67b6a168986381b26d60657eed1d3a136f64a297d59bb90b1a2a7a5c",
+      "run_result": "262 passed in report, listed nodes passed",
+      "verified_scope": "targeted synthetic case only",
+      "remaining_constraint": "full independent oracle and manifest criteria not implemented",
+      "prior": "BLOCKED"
+    },
+    {
+      "test_id": "T18",
+      "invariant_id": [
+        "INV-07",
+        "INV-08",
+        "INV-09"
+      ],
+      "status": "BLOCKED",
+      "test_nodes": [
+        "tests/test_verification_p0.py::test_t18_halt_before_dispatch_sends_nothing",
+        "tests/test_verification_p0.py::test_t18_dispatch_right_cannot_be_consumed_twice",
+        "tests/test_verification_p0.py::test_t18_old_plan_after_rescan",
+        "tests/test_verification_p0.py::test_t18_revised_plan"
+      ],
+      "junit_sha256": "b147ecf40281f75179ab4333d04e19b479e3d2c7627074668e1f99c7108741d0",
+      "source_revision": "359afb63e31f63271577a47383397e37fdcd9804-84e2865e67b6a168986381b26d60657eed1d3a136f64a297d59bb90b1a2a7a5c",
+      "run_result": "262 passed in report, listed nodes passed",
+      "verified_scope": "targeted synthetic case only",
+      "remaining_constraint": "full independent oracle and manifest criteria not implemented",
+      "prior": "BLOCKED"
+    },
+    {
+      "test_id": "T19",
+      "invariant_id": [
+        "INV-07",
+        "INV-08",
+        "INV-11"
+      ],
+      "status": "BLOCKED",
+      "test_nodes": [
+        "tests/test_verification_p0.py::test_t19_changed_epoch_aborts",
+        "tests/test_phase_execution.py::test_t19_daily_history",
+        "tests/test_phase_execution.py::test_t19_partial_limit",
+        "tests/test_phase_execution.py::test_t19_late_fill"
+      ],
+      "junit_sha256": "b147ecf40281f75179ab4333d04e19b479e3d2c7627074668e1f99c7108741d0",
+      "source_revision": "359afb63e31f63271577a47383397e37fdcd9804-84e2865e67b6a168986381b26d60657eed1d3a136f64a297d59bb90b1a2a7a5c",
+      "run_result": "262 passed in report, listed nodes passed",
+      "verified_scope": "targeted synthetic case only",
+      "remaining_constraint": "full independent oracle and manifest criteria not implemented",
+      "prior": "BLOCKED"
+    },
+    {
+      "test_id": "T20",
+      "invariant_id": [
+        "INV-04",
+        "INV-08",
+        "INV-10"
+      ],
+      "status": "BLOCKED",
+      "test_nodes": [
+        "tests/test_verification_p0.py::test_t20_abort_cancel_is_not_unknown"
+      ],
+      "junit_sha256": "b147ecf40281f75179ab4333d04e19b479e3d2c7627074668e1f99c7108741d0",
+      "source_revision": "359afb63e31f63271577a47383397e37fdcd9804-84e2865e67b6a168986381b26d60657eed1d3a136f64a297d59bb90b1a2a7a5c",
+      "run_result": "262 passed in report, listed nodes passed",
+      "verified_scope": "targeted synthetic case only",
+      "remaining_constraint": "full independent oracle and manifest criteria not implemented",
+      "prior": "BLOCKED"
+    },
+    {
+      "test_id": "T21",
+      "invariant_id": [
+        "INV-01",
+        "INV-10",
+        "INV-11"
+      ],
+      "status": "BLOCKED",
+      "test_nodes": [
+        "tests/test_verification_p0.py::test_t21_foreign_operation_rejected_before_broker_query",
+        "tests/test_verification_p0.py::test_t21_local_receipt_without_external_verifier_stays_unknown",
+        "tests/test_verification_p0.py::test_t21_unauthenticated_mode_cannot_recover"
+      ],
+      "junit_sha256": "b147ecf40281f75179ab4333d04e19b479e3d2c7627074668e1f99c7108741d0",
+      "source_revision": "359afb63e31f63271577a47383397e37fdcd9804-84e2865e67b6a168986381b26d60657eed1d3a136f64a297d59bb90b1a2a7a5c",
+      "run_result": "262 passed in report, listed nodes passed",
+      "verified_scope": "targeted synthetic case only",
+      "remaining_constraint": "production receipt authentication unavailable",
+      "prior": "BLOCKED"
+    },
+    {
+      "test_id": "T22",
+      "invariant_id": [
+        "INV-08",
+        "INV-09"
+      ],
+      "status": "BLOCKED",
+      "test_nodes": [
+        "tests/test_verification_p0.py::test_t22_old_stream_owner_cannot_change_ledger",
+        "tests/test_verification_p0.py::test_t22_expiry_at_commit_rolls_back",
+        "tests/test_verification_p0.py::test_t22_admin_during_stream_rejected",
+        "tests/test_verification_p0.py::test_t22_expired_without_successor",
+        "tests/test_phase_execution.py::test_t22_unprivileged_admin",
+        "tests/test_phase_execution.py::test_t22_admin_expiry",
+        "tests/test_phase_execution.py::test_t22_replaced_writer[bind]",
+        "tests/test_phase_execution.py::test_t22_replaced_writer[observe]",
+        "tests/test_phase_execution.py::test_t22_replaced_writer[ingest]",
+        "tests/test_phase_execution.py::test_t22_replaced_writer[ack]",
+        "tests/test_phase_execution.py::test_t22_replaced_writer[recover]",
+        "tests/test_phase_execution.py::test_t22_replaced_writer[scan]"
+      ],
+      "junit_sha256": "b147ecf40281f75179ab4333d04e19b479e3d2c7627074668e1f99c7108741d0",
+      "source_revision": "359afb63e31f63271577a47383397e37fdcd9804-84e2865e67b6a168986381b26d60657eed1d3a136f64a297d59bb90b1a2a7a5c",
+      "run_result": "262 passed in report, listed nodes passed",
+      "verified_scope": "targeted synthetic case only",
+      "remaining_constraint": "full independent oracle and manifest criteria not implemented",
+      "prior": "BLOCKED"
+    },
+    {
+      "test_id": "T23",
+      "invariant_id": [
+        "INV-01",
+        "INV-09",
+        "INV-10"
+      ],
+      "status": "BLOCKED",
+      "test_nodes": [
+        "tests/test_execution_crash_concurrency.py::test_restart_at_durable_boundaries[before_dispatch]",
+        "tests/test_execution_crash_concurrency.py::test_restart_at_durable_boundaries[before_send]",
+        "tests/test_execution_crash_concurrency.py::test_restart_at_durable_boundaries[after_remote]",
+        "tests/test_execution_crash_concurrency.py::test_restart_at_durable_boundaries[after_ack]"
+      ],
+      "junit_sha256": "b147ecf40281f75179ab4333d04e19b479e3d2c7627074668e1f99c7108741d0",
+      "source_revision": "359afb63e31f63271577a47383397e37fdcd9804-84e2865e67b6a168986381b26d60657eed1d3a136f64a297d59bb90b1a2a7a5c",
+      "run_result": "262 passed in report, listed nodes passed",
+      "verified_scope": "targeted synthetic case only",
+      "remaining_constraint": "full independent oracle and manifest criteria not implemented",
+      "prior": "BLOCKED"
+    },
+    {
+      "test_id": "T24",
+      "invariant_id": [
+        "INV-05",
+        "INV-08",
+        "INV-09"
+      ],
+      "status": "BLOCKED",
+      "test_nodes": [
+        "tests/test_phase_execution.py::test_t24_backup_paths[engine]",
+        "tests/test_phase_execution.py::test_t24_backup_paths[daily]",
+        "tests/test_phase_execution.py::test_t24_old_backup",
+        "tests/test_phase_execution.py::test_t24_rotation_fences_original"
+      ],
+      "junit_sha256": "b147ecf40281f75179ab4333d04e19b479e3d2c7627074668e1f99c7108741d0",
+      "source_revision": "359afb63e31f63271577a47383397e37fdcd9804-84e2865e67b6a168986381b26d60657eed1d3a136f64a297d59bb90b1a2a7a5c",
+      "run_result": "262 passed in report, listed nodes passed",
+      "verified_scope": "targeted synthetic case only",
+      "remaining_constraint": "full independent oracle and manifest criteria not implemented",
+      "prior": "NOT_IMPLEMENTED"
+    },
+    {
+      "test_id": "T25",
+      "invariant_id": [
+        "INV-05",
+        "INV-07",
+        "INV-08"
+      ],
+      "status": "BLOCKED",
+      "test_nodes": [
+        "tests/test_verification_p0.py::test_t25_failed_power_scan_invalidates_previous_snapshot",
+        "tests/test_verification_p0.py::test_t25_superseded_scan",
+        "tests/test_verification_p0.py::test_t25_fill_before_publish",
+        "tests/test_verification_p0.py::test_t25_watermark_change"
+      ],
+      "junit_sha256": "b147ecf40281f75179ab4333d04e19b479e3d2c7627074668e1f99c7108741d0",
+      "source_revision": "359afb63e31f63271577a47383397e37fdcd9804-84e2865e67b6a168986381b26d60657eed1d3a136f64a297d59bb90b1a2a7a5c",
+      "run_result": "262 passed in report, listed nodes passed",
+      "verified_scope": "targeted synthetic case only",
+      "remaining_constraint": "full independent oracle and manifest criteria not implemented",
+      "prior": "BLOCKED"
+    },
+    {
+      "test_id": "T26",
+      "invariant_id": [
+        "INV-08",
+        "INV-09",
+        "INV-11"
+      ],
+      "status": "NOT_IMPLEMENTED",
+      "test_nodes": [],
+      "junit_sha256": "b147ecf40281f75179ab4333d04e19b479e3d2c7627074668e1f99c7108741d0",
+      "source_revision": "359afb63e31f63271577a47383397e37fdcd9804-84e2865e67b6a168986381b26d60657eed1d3a136f64a297d59bb90b1a2a7a5c",
+      "run_result": "not run as specified",
+      "verified_scope": "none",
+      "remaining_constraint": "full independent oracle and manifest criteria not implemented",
+      "prior": "NOT_IMPLEMENTED"
+    },
+    {
+      "test_id": "T27",
+      "invariant_id": [
+        "INV-05",
+        "INV-06",
+        "INV-07"
+      ],
+      "status": "BLOCKED",
+      "test_nodes": [],
+      "junit_sha256": "b147ecf40281f75179ab4333d04e19b479e3d2c7627074668e1f99c7108741d0",
+      "source_revision": "359afb63e31f63271577a47383397e37fdcd9804-84e2865e67b6a168986381b26d60657eed1d3a136f64a297d59bb90b1a2a7a5c",
+      "run_result": "not run as specified",
+      "verified_scope": "none",
+      "remaining_constraint": "separate approval and real independent statement required",
+      "prior": "BLOCKED"
+    },
+    {
+      "test_id": "T28",
+      "invariant_id": [
+        "INV-05",
+        "INV-07",
+        "INV-11",
+        "INV-12"
+      ],
+      "status": "BLOCKED",
+      "test_nodes": [],
+      "junit_sha256": "b147ecf40281f75179ab4333d04e19b479e3d2c7627074668e1f99c7108741d0",
+      "source_revision": "359afb63e31f63271577a47383397e37fdcd9804-84e2865e67b6a168986381b26d60657eed1d3a136f64a297d59bb90b1a2a7a5c",
+      "run_result": "not run as specified",
+      "verified_scope": "none",
+      "remaining_constraint": "approved observations and G7 required",
+      "prior": "BLOCKED"
+    },
+    {
+      "test_id": "T29",
+      "invariant_id": [
+        "INV-01",
+        "INV-02",
+        "INV-03",
+        "INV-04",
+        "INV-05",
+        "INV-06",
+        "INV-07",
+        "INV-08",
+        "INV-09",
+        "INV-10",
+        "INV-11",
+        "INV-12"
+      ],
+      "status": "BLOCKED",
+      "test_nodes": [],
+      "junit_sha256": "b147ecf40281f75179ab4333d04e19b479e3d2c7627074668e1f99c7108741d0",
+      "source_revision": "359afb63e31f63271577a47383397e37fdcd9804-84e2865e67b6a168986381b26d60657eed1d3a136f64a297d59bb90b1a2a7a5c",
+      "run_result": "not run as specified",
+      "verified_scope": "none",
+      "remaining_constraint": "written approval and G8 required",
+      "prior": "BLOCKED"
+    }
+  ],
+  "matrix_invalid_rejected": [
+    "old39",
+    "omit",
+    "duplicate",
+    "skip",
+    "stale"
+  ],
+  "mutations": {
+    "safety": [
+      {
+        "name": "stale-price-check",
+        "node": "tests/test_safety_regressions.py::test_stale_price_and_macro_block",
+        "detected": true,
+        "location": "tests/test_safety_regressions.py:31: in test_stale_price_and_macro_block",
+        "condition": "STALE_PRICES",
+        "kind": "AssertionError"
+      },
+      {
+        "name": "duplicate-submit-check",
+        "node": "tests/test_order_engine.py::test_lost_response_no_retry_even_after_restart",
+        "detected": true,
+        "location": "tests/test_order_engine.py:74: in test_lost_response_no_retry_even_after_restart",
+        "condition": "broker.calls",
+        "kind": "assert 2 == 1\n +  where 2 "
+      },
+      {
+        "name": "manual-transaction",
+        "node": "tests/test_safety_regressions.py::test_rollback_visible_to_observer",
+        "detected": true,
+        "location": "tests/test_safety_regressions.py:193: in test_rollback_visible_to_observer",
+        "condition": "observer.execute",
+        "kind": "assert 1 == 0"
+      },
+      {
+        "name": "holdings-reconciliation",
+        "node": "tests/test_order_engine.py::test_stop_and_mismatch_block_new_orders",
+        "detected": true,
+        "location": "tests/test_order_engine.py:155: in test_stop_and_mismatch_block_new_orders",
+        "condition": "engine.reconcile",
+        "kind": "AssertionError"
+      },
+      {
+        "name": "acceptance-is-not-fill",
+        "node": "tests/test_order_engine.py::test_normal_order_fill_duplicate_and_cash_separation",
+        "detected": true,
+        "location": "tests/test_order_engine.py:60: in test_normal_order_fill_duplicate_and_cash_separation",
+        "condition": "engine.positions",
+        "kind": "AssertionError"
+      },
+      {
+        "name": "write-never-retry",
+        "node": "tests/test_execution_service.py::test_write_errors_never_retry[500]",
+        "detected": true,
+        "location": "tests/test_execution_service.py:222: in test_write_errors_never_retry",
+        "condition": "POST retried",
+        "kind": "Failed"
+      },
+      {
+        "name": "cancel-record-not-economic-fill",
+        "node": "tests/test_execution_ledger.py::test_cancel_record_is_not_second_execution",
+        "detected": true,
+        "location": "tests/test_execution_ledger.py:187: in test_cancel_record_is_not_second_execution",
+        "condition": "ledger.balances",
+        "kind": "AssertionError"
+      },
+      {
+        "name": "stream-readiness-gate",
+        "node": "tests/test_execution_service.py::test_ready_checks_stream",
+        "detected": true,
+        "location": "tests/test_execution_service.py:267: in test_ready_checks_stream",
+        "condition": "DID NOT RAISE",
+        "kind": "Failed"
+      },
+      {
+        "name": "cash-reconciliation",
+        "node": "tests/test_execution_ledger.py::test_buying_power_cannot_replace_cash_statement",
+        "detected": true,
+        "location": "tests/test_execution_ledger.py:212: in test_buying_power_cannot_replace_cash_statement",
+        "condition": "ledger.reconcile",
+        "kind": "AssertionError"
+      },
+      {
+        "name": "write-opt-in",
+        "node": "tests/test_toss_client.py::test_valid_payload_disabled_at_wire",
+        "detected": true,
+        "location": "tests/test_toss_client.py:211: in test_valid_payload_disabled_at_wire",
+        "condition": "len(wire.calls)",
+        "kind": "assert 2 == 0\n +  where 2 "
+      }
+    ],
+    "verification": [
+      {
+        "name": "target-quantity",
+        "node": "tests/test_target_guard.py::test_quantity_cap_independent_of_cash_limit",
+        "detected": true,
+        "location": "tests/test_target_guard.py:40: in test_quantity_cap_independent_of_cash_limit",
+        "condition": "DID NOT RAISE",
+        "kind": "Failed"
+      },
+      {
+        "name": "target-direction",
+        "node": "tests/test_target_guard.py::test_reverse_with_sellable",
+        "detected": true,
+        "location": "tests/test_target_guard.py:45: in test_reverse_with_sellable",
+        "condition": "DID NOT RAISE",
+        "kind": "Failed"
+      },
+      {
+        "name": "plan-freshness",
+        "node": "tests/test_target_guard.py::test_pending_buy_consumes_target_and_stale_blocks",
+        "detected": true,
+        "location": "tests/test_target_guard.py:28: in test_pending_buy_consumes_target_and_stale_blocks",
+        "condition": "DID NOT RAISE",
+        "kind": "Failed"
+      },
+      {
+        "name": "stream-fence",
+        "node": "tests/test_verification_p0.py::test_t22_old_stream_owner_cannot_change_ledger",
+        "detected": true,
+        "location": "tests/test_verification_p0.py:70: in test_t22_old_stream_owner_cannot_change_ledger",
+        "condition": "DID NOT RAISE",
+        "kind": "Failed"
+      },
+      {
+        "name": "recovery-owner",
+        "node": "tests/test_verification_p0.py::test_t21_foreign_operation_rejected_before_broker_query",
+        "detected": true,
+        "location": "tests/test_verification_p0.py:43: in test_t21_foreign_operation_rejected_before_broker_query",
+        "condition": "FOREIGN_QUERY",
+        "kind": "Failed"
+      },
+      {
+        "name": "receipt-authenticity",
+        "node": "tests/test_verification_p0.py::test_t21_local_receipt_without_external_verifier_stays_unknown",
+        "detected": true,
+        "location": "tests/test_verification_p0.py:82: in test_t21_local_receipt_without_external_verifier_stays_unknown",
+        "condition": "DID NOT RAISE",
+        "kind": "Failed"
+      },
+      {
+        "name": "dispatch-single-use",
+        "node": "tests/test_verification_p0.py::test_t18_dispatch_right_cannot_be_consumed_twice",
+        "detected": true,
+        "location": "tests/test_verification_p0.py:89: in test_t18_dispatch_right_cannot_be_consumed_twice",
+        "condition": "DID NOT RAISE",
+        "kind": "Failed"
+      },
+      {
+        "name": "scan-generation",
+        "node": "tests/test_verification_p0.py::test_t25_failed_power_scan_invalidates_previous_snapshot",
+        "detected": true,
+        "location": "tests/test_verification_p0.py:57: in test_t25_failed_power_scan_invalidates_previous_snapshot",
+        "condition": "account['reconciled']",
+        "kind": "assert 1 == 0"
+      },
+      {
+        "name": "scan-epoch",
+        "node": "tests/test_verification_p0.py::test_t25_superseded_scan",
+        "detected": true,
+        "location": "tests/test_verification_p0.py:104: in test_t25_superseded_scan",
+        "condition": "DID NOT RAISE",
+        "kind": "Failed"
+      },
+      {
+        "name": "amount-regression",
+        "node": "tests/test_reference_model.py::test_amount_regression_with_progress",
+        "detected": true,
+        "location": "tests/test_reference_model.py:44: in test_amount_regression_with_progress",
+        "condition": "tuple(map(Fraction",
+        "kind": "assert (Fraction(2, ...on("
+      },
+      {
+        "name": "fee-replay",
+        "node": "tests/test_reference_model.py::test_replayed_fee_requires_dispute",
+        "detected": true,
+        "location": "tests/test_reference_model.py:52: in test_replayed_fee_requires_dispute",
+        "condition": "assert disputes",
+        "kind": "AssertionError"
+      },
+      {
+        "name": "lease-expiry",
+        "node": "tests/test_verification_p0.py::test_t22_expired_without_successor",
+        "detected": true,
+        "location": "tests/test_verification_p0.py:120: in test_t22_expired_without_successor",
+        "condition": "DID NOT RAISE",
+        "kind": "Failed"
+      },
+      {
+        "name": "guard-create",
+        "node": "tests/test_verification_p0.py::test_t07_missing_valuation[CREATE]",
+        "detected": true,
+        "location": "tests/test_verification_p0.py:175: in test_t07_missing_valuation",
+        "condition": "DID NOT RAISE",
+        "kind": "Failed"
+      },
+      {
+        "name": "guard-modify",
+        "node": "tests/test_verification_p0.py::test_t07_missing_valuation[MODIFY]",
+        "detected": true,
+        "location": "tests/test_verification_p0.py:175: in test_t07_missing_valuation",
+        "condition": "DID NOT RAISE",
+        "kind": "Failed"
+      },
+      {
+        "name": "lease-at-commit",
+        "node": "tests/test_verification_p0.py::test_t22_expiry_at_commit_rolls_back",
+        "detected": true,
+        "location": "tests/test_verification_p0.py:199: in test_t22_expiry_at_commit_rolls_back",
+        "condition": "DID NOT RAISE",
+        "kind": "Failed"
+      }
+    ],
+    "phase_next": [
+      {
+        "name": "sma-tie",
+        "node": "tests/test_phase_strategy.py::test_t02_regimes",
+        "detected": true,
+        "location": "tests/test_phase_strategy.py:38: in test_t02_regimes",
+        "condition": "assert (r.growth_on,r.inflation_on)",
+        "kind": "assert (np.True_, np.False"
+      },
+      {
+        "name": "slope-tie",
+        "node": "tests/test_phase_strategy.py::test_t03_equal_paths",
+        "detected": true,
+        "location": "tests/test_phase_strategy.py:49: in test_t03_equal_paths",
+        "condition": "assert not result.inflation_on.any()",
+        "kind": "assert not np.True_\n +  wh"
+      },
+      {
+        "name": "confirmation-cut",
+        "node": "tests/test_phase_strategy.py::test_t04_confirmation_after_open",
+        "detected": true,
+        "location": "tests/test_phase_strategy.py:157: in test_t04_confirmation_after_open",
+        "condition": "assert not c.execute",
+        "kind": "assert not (1,)\n +  where "
+      },
+      {
+        "name": "vintage-receipt",
+        "node": "tests/test_phase_strategy.py::test_t05_vintage",
+        "detected": true,
+        "location": "tests/test_phase_strategy.py:99: in test_t05_vintage",
+        "condition": "assert (p.SPY.iloc[0],m.iloc[0])",
+        "kind": "assert (np.float64(9....fl"
+      },
+      {
+        "name": "drift-fee",
+        "node": "tests/test_phase_strategy.py::test_t06_drift",
+        "detected": true,
+        "location": "tests/test_phase_strategy.py:136: in test_t06_drift",
+        "condition": "assert value==pytest.approx",
+        "kind": "assert 1498.5 == 1498.0005"
+      },
+      {
+        "name": "mutable-parent",
+        "node": "tests/test_phase_execution.py::test_t13_fixed_cut",
+        "detected": true,
+        "location": "tests/test_phase_execution.py:21: in test_t13_fixed_cut",
+        "condition": "assert Q(book['unsettled']['USD'])",
+        "kind": "AssertionError"
+      },
+      {
+        "name": "daily-history",
+        "node": "tests/test_phase_execution.py::test_t19_daily_history",
+        "detected": true,
+        "location": "tests/test_phase_execution.py:62: in test_t19_daily_history",
+        "condition": "DID NOT RAISE",
+        "kind": "Failed"
+      },
+      {
+        "name": "prior-execution",
+        "node": "tests/test_phase_execution.py::test_t19_partial_limit",
+        "detected": true,
+        "location": "tests/test_phase_execution.py:77: in test_t19_partial_limit",
+        "condition": "DID NOT RAISE",
+        "kind": "Failed"
+      },
+      {
+        "name": "correction-authority",
+        "node": "tests/test_phase_execution.py::test_t13_plain_text_correction_is_not_authority",
+        "detected": true,
+        "location": "tests/test_phase_execution.py:171: in test_t13_plain_text_correction_is_not_authority",
+        "condition": "DID NOT RAISE",
+        "kind": "Failed"
+      },
+      {
+        "name": "expired-admin",
+        "node": "tests/test_phase_execution.py::test_t22_admin_expiry",
+        "detected": true,
+        "location": "tests/test_phase_execution.py:147: in test_t22_admin_expiry",
+        "condition": "DID NOT RAISE",
+        "kind": "Failed"
+      },
+      {
+        "name": "restore-rollback",
+        "node": "tests/test_phase_execution.py::test_t24_old_backup",
+        "detected": true,
+        "location": "tests/test_phase_execution.py:51: in test_t24_old_backup",
+        "condition": "DID NOT RAISE",
+        "kind": "Failed"
+      },
+      {
+        "name": "backup-quarantine",
+        "node": "tests/test_phase_execution.py::test_t24_backup_paths[engine]",
+        "detected": true,
+        "location": "tests/test_phase_execution.py:186: in test_t24_backup_paths",
+        "condition": "assert db.execute",
+        "kind": "assert 0 == 1"
+      },
+      {
+        "name": "stale-epoch",
+        "node": "tests/test_phase_execution.py::test_t24_rotation_fences_original",
+        "detected": true,
+        "location": "tests/test_phase_execution.py:137: in test_t24_rotation_fences_original",
+        "condition": "DID NOT RAISE",
+        "kind": "Failed"
+      }
+    ]
+  },
+  "observer": "import sys,runpy,json\nfrom pathlib import Path\nfrom xml.etree import ElementTree as ET\nsys.path.insert(0,'scripts')\nimport mutation_runner as m\noriginal=m.detected\ndef audit(root,node,name):\n ok=original(root,node,name)\n failure=ET.parse(root/'mutation.xml').find('.//failure')\n trace=(failure.text or '').splitlines() if failure is not None else []\n with open('../checked-'+sys.argv[1]+'.jsonl','a') as out:\n  print(json.dumps(dict(name=name,node=node,detected=ok,location=trace[0] if trace else '',condition=m.EXPECT.get(name,'DID NOT RAISE'),kind=failure.get('message','').split(':')[0][:26] if failure is not None else None)),file=out)\n return ok\nm.detected=audit\nrunpy.run_path('scripts/check_'+sys.argv[1]+'_mutations.py',run_name='__main__')\n"
+}

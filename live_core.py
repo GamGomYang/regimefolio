@@ -10,6 +10,8 @@ from pathlib import Path
 
 import exchange_calendars as xcals
 import numpy as np
+import signal_math
+import vintages
 import pandas as pd
 
 import backtest as strategy
@@ -144,7 +146,9 @@ def set_setting(conn, key, value, commit=True):
         conn.commit()
 
 
-def load_market(conn):
+def load_market(conn, *, as_of=None):
+    if as_of is not None:
+        return vintages.history(conn,as_of)[:2]
     prices_long = pd.read_sql("SELECT date,ticker,close FROM prices ORDER BY date", conn, parse_dates=["date"])
     fred = pd.read_sql(
         "SELECT date,value FROM fred_series WHERE series_id='T5YIE' ORDER BY date", conn, parse_dates=["date"]
@@ -155,6 +159,7 @@ def load_market(conn):
 
 
 def signal_details(prices, t5yie):
+    signal_math.validate(prices,t5yie,strategy.POS_BASKET,strategy.NEG_BASKET)
     returns = prices.pct_change(fill_method=None)
     sma = prices["SPY"].rolling(200).mean()
     pos = sum(returns[t] * w for t, w in strategy.POS_BASKET.items())
@@ -164,11 +169,12 @@ def signal_details(prices, t5yie):
         1 + neg.where(valid_basket, 0)
     ).cumprod().where(valid_basket)
     slope = strategy.rolling_slope(indicator, 60)
+    slope = signal_math.precise_slopes(prices,indicator,slope,strategy.POS_BASKET,strategy.NEG_BASKET)
     prior = t5yie.shift(60)
     result = pd.DataFrame(index=prices.index)
     result["spy_close"] = prices["SPY"]
     result["spy_sma200"] = sma
-    result["growth_on"] = prices["SPY"] > sma
+    result["growth_on"] = signal_math.growth(prices["SPY"],sma)
     result["t5yie"] = t5yie
     result["t5yie_60d_ago"] = prior
     result["level_on"] = t5yie > 2
@@ -197,30 +203,46 @@ def next_session(date):
     return nyse_calendar().next_session(pd.Timestamp(date).tz_localize(None)).tz_localize(None)
 
 
-def freeze_signals(conn, code_version="live-v2", now=None, commit=True):
+def freeze_signals(conn, code_version="live-v3", now=None, commit=True):
     issues = validate_market(conn, now=now)
     if issues:
         raise SafetyError("; ".join(i[2] for i in issues))
-    prices, t5yie = load_market(conn)
-    details = signal_details(prices, t5yie)
-    live_start = setting(conn, "live_start_date")
-    cutoff = pd.Timestamp(live_start) if live_start else details.index.max()
-    details = details.loc[cutoff:]
     current = utc(now)
+    latest, _ = load_market(conn)
+    date = latest.index[-1]
+    cal = nyse_calendar()
+    if not cal.is_session(date) or current < cal.session_close(date) + pd.Timedelta(minutes=15):
+        return 0
+    day = date.strftime("%Y-%m-%d")
+    if day < setting(conn,'live_start_date'):
+        return 0
+    prices,t5yie,history = vintages.history(conn,current)
     now = current.isoformat()
     inserted = 0
-    fred = pd.read_sql("SELECT date,value FROM fred_series WHERE series_id='T5YIE' ORDER BY date", conn)
-    for date, row in details.iterrows():
-        if not nyse_calendar().is_session(date) or nyse_calendar().session_close(date) + pd.Timedelta(minutes=15) > current:
-            continue
-        source = fred[fred.date <= date.strftime("%Y-%m-%d")]
-        if source.empty or (date - pd.Timestamp(source.iloc[-1].date)).days > 7:
-            continue
-        history = prices.loc[:date].to_json() + source.to_json()
-        digest = hashlib.sha256((history + code_version).encode()).hexdigest()
-        previous = conn.execute("SELECT input_hash FROM signal_provenance WHERE signal_date=?", (date.strftime("%Y-%m-%d"),)).fetchone()
-        if previous and previous[0] != digest:
-            conn.execute("INSERT OR IGNORE INTO signal_revisions VALUES(?,?,?)", (date.strftime("%Y-%m-%d"), digest, now))
+    # Unversioned edits must not silently replace the inputs of a frozen decision.
+    raw_fred = pd.read_sql("SELECT date,value FROM fred_series WHERE series_id='T5YIE' AND date<=? ORDER BY date",
+                           conn,params=(day,),parse_dates=['date']).set_index('date').value
+    known = history[(history.kind=='fred') & (history.symbol=='T5YIE')].set_index('day').value
+    mismatch = not latest.equals(prices) or not raw_fred.equals(known)
+    # Detect later revisions of older snapshots without generating historical orders.
+    previous = dict(conn.execute("SELECT signal_date,input_hash FROM signal_provenance WHERE signal_date<=?",(day,)))
+    if mismatch:
+        if day not in previous:
+            raise SafetyError('SOURCE_AVAILABILITY_MISMATCH')
+        digest = hashlib.sha256((latest.to_json()+raw_fred.to_json()).encode()).hexdigest()
+        conn.execute("INSERT OR IGNORE INTO signal_revisions VALUES(?,?,?)",(day,digest,now))
+        if commit:
+            conn.commit()
+        return 0
+    digestor = hashlib.sha256(code_version.encode())
+    for observed, group in history.groupby('day',sort=True):
+        digestor.update(''.join(group.digest).encode())
+        key = observed.strftime('%Y-%m-%d')
+        if key in previous and previous[key]!=digestor.hexdigest():
+            conn.execute("INSERT OR IGNORE INTO signal_revisions VALUES(?,?,?)",(key,digestor.hexdigest(),now))
+    digest = digestor.hexdigest()
+    details = signal_details(prices,t5yie)
+    for date,row in details.loc[date:].iterrows():
         month_end = is_month_end_session(date)
         regime = (bool(row.growth_on), bool(row.inflation_on))
         weights = strategy.REGIME_POSITIONS[regime]
@@ -237,7 +259,7 @@ def freeze_signals(conn, code_version="live-v2", now=None, commit=True):
         )
         if cursor.rowcount:
             conn.execute("INSERT INTO signal_provenance VALUES(?,?,?,?,?)",
-                         (date.strftime("%Y-%m-%d"), digest, source.iloc[-1].date, now, code_version))
+                         (date.strftime("%Y-%m-%d"), digest, known.index[-1].strftime("%Y-%m-%d"), now, code_version))
         inserted += cursor.rowcount
     if commit:
         conn.commit()
@@ -303,7 +325,7 @@ def rebuild_shadow_and_benchmark(conn, commit=True):
     if not live_start:
         return
     signals = pd.read_sql(
-        "SELECT signal_date,target_weights FROM live_signal_snapshots "
+        "SELECT s.signal_date,s.target_weights,p.confirmed_at FROM live_signal_snapshots s JOIN signal_provenance p USING(signal_date) "
         "WHERE is_month_end=1 AND signal_date>=? ORDER BY signal_date",
         conn, params=(live_start,), parse_dates=["signal_date"]
     )
@@ -314,24 +336,30 @@ def rebuild_shadow_and_benchmark(conn, commit=True):
     events = []
     for row in signals.itertuples(index=False):
         execution = next_session(row.signal_date)
+        if not row.confirmed_at or utc(row.confirmed_at) >= nyse_calendar().session_open(execution):
+            continue
         if execution in prices.index:
             events.append((execution, json.loads(row.target_weights)))
     if not events:
         return
     start = events[0][0]
     dates = prices.loc[start:].index
-    cash, shares, previous = initial, {t: 0.0 for t in TRADE_TICKERS}, {}
+    prices = vintages.shadow_marks(conn,dates,nyse_calendar(),[*TRADE_TICKERS,'SPY'])
+    cash, shares = initial, {t: 0.0 for t in TRADE_TICKERS}
     event_map = dict(events)
     records = []
     for date in dates:
         if date in event_map:
             value = cash + sum(shares[t] * prices.loc[date, t] for t in TRADE_TICKERS)
             target = event_map[date]
-            turnover = sum(abs(target.get(t, 0) - previous.get(t, 0)) for t in set(target) | set(previous))
-            value *= 1 - turnover * cost
-            shares = {t: value * target.get(t, 0) / prices.loc[date, t] for t in TRADE_TICKERS}
-            cash = value - sum(shares[t] * prices.loc[date, t] for t in TRADE_TICKERS)
-            previous = target
+            if not np.isfinite(value) or value <= 0:
+                raise SafetyError('INVALID_SHADOW_VALUE')
+            actual = {t:shares[t]*prices.loc[date,t]/value for t in TRADE_TICKERS}
+            turnover = sum(abs(target.get(t, 0) - actual[t]) for t in TRADE_TICKERS)
+            if turnover > 0:
+                value *= 1 - turnover * cost
+                shares = {t: value * target.get(t, 0) / prices.loc[date, t] for t in TRADE_TICKERS}
+                cash = value - sum(shares[t] * prices.loc[date, t] for t in TRADE_TICKERS)
         equity = cash + sum(shares[t] * prices.loc[date, t] for t in TRADE_TICKERS)
         records.append((date, equity, cash, json.dumps(shares, sort_keys=True)))
     shadow = pd.DataFrame(records, columns=["date", "equity", "cash", "positions"]).set_index("date")
@@ -441,16 +469,8 @@ def backup_database(conn, db_path=DEFAULT_DB, keep=7):
     backup_dir = db_path.parent / "backups"
     backup_dir.mkdir(parents=True, exist_ok=True)
     target = backup_dir / f"{db_path.stem}_{pd.Timestamp.now().strftime('%Y-%m-%d')}.db"
-    destination = sqlite3.connect(target)
-    try:
-        conn.backup(destination)
-        if destination.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='broker_accounts'").fetchone():
-            destination.execute("UPDATE broker_accounts SET stopped=1,reconciled=0")
-            destination.commit()
-        if destination.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
-            raise SafetyError("BACKUP_INVALID")
-    finally:
-        destination.close()
+    from broker.witness import publish_backup
+    publish_backup(conn,target,replace=True)
     backups = sorted(backup_dir.glob(f"{db_path.stem}_*.db"), key=lambda p: p.stat().st_mtime, reverse=True)
     for old in backups[keep:]:
         old.unlink()

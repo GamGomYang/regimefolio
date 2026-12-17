@@ -4,6 +4,7 @@ import sqlite3
 from pathlib import Path
 
 import numpy as np
+import signal_math
 import pandas as pd
 
 DATA_DIR = Path(__file__).parent / "data"
@@ -54,10 +55,11 @@ def rolling_slope(series, window=60):
 
 
 def compute_signals(prices, t5yie):
+    signal_math.validate(prices,t5yie,POS_BASKET,NEG_BASKET)
     returns = prices.pct_change()
 
     spy_sma200 = prices["SPY"].rolling(200).mean()
-    growth_on = prices["SPY"] > spy_sma200
+    growth_on = signal_math.growth(prices["SPY"],spy_sma200)
 
     pos_ret = sum(returns[t] * w for t, w in POS_BASKET.items())
     neg_ret = sum(returns[t] * w for t, w in NEG_BASKET.items())
@@ -66,6 +68,7 @@ def compute_signals(prices, t5yie):
     neg_cum = (1 + neg_ret.where(basket_valid, 0)).cumprod().where(basket_valid)
     indicator = pos_cum / neg_cum
     slope = rolling_slope(indicator, 60)
+    slope = signal_math.precise_slopes(prices,indicator,slope,POS_BASKET,NEG_BASKET)
     asset_momentum_on = slope > 0
 
     level_on = t5yie > 2.0

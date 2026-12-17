@@ -30,6 +30,15 @@ def seed_market(db_path):
         "INSERT INTO fred_series VALUES(?,'T5YIE',?)",
         [(d.strftime("%Y-%m-%d"), float(v)) for d, v in zip(sessions, fred)],
     )
+    # Synthetic provider timestamps, explicitly known in the fixture.
+    import vintages
+    for kind,table in [('adjusted_close','prices'),('fred','fred_series')]:
+        times = {}
+        for item in conn.execute('SELECT * FROM '+table):
+            times.setdefault(item[0],[]).append(item)
+        for day,values in times.items():
+            at = cal.session_close(day)
+            vintages.record(conn,kind,values,at,at)
     conn.commit()
     conn.close()
     return sessions
@@ -42,6 +51,16 @@ def test_end_to_end_live_job_is_idempotent(tmp_path):
     live_core.initialize(conn)
     live_core.set_setting(conn, "live_start_date", "2024-10-01")
     live_core.set_setting(conn, "initial_capital", "1000")
+    # Replay each historical close at its own cut before today's job.
+    for day in ('2024-10-31','2024-11-29','2024-12-31','2025-01-31','2025-02-28'):
+        for table in ('prices','fred_series'):
+            conn.execute(f'CREATE TEMP TABLE later_{table} AS SELECT * FROM {table} WHERE date>?',(day,))
+            conn.execute(f'DELETE FROM {table} WHERE date>?',(day,))
+        live_core.freeze_signals(conn,now=day+'T22:00Z')
+        for table in ('prices','fred_series'):
+            conn.execute(f'INSERT INTO {table} SELECT * FROM later_{table}')
+            conn.execute(f'DROP TABLE later_{table}')
+    conn.commit()
     conn.close()
 
     assert daily_job.run(db, skip_fetch=True, now="2025-03-31T21:00:00Z") == 0

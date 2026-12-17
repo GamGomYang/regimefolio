@@ -8,6 +8,13 @@ from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPECT = {
+    'sma-tie':'assert (r.growth_on,r.inflation_on)',
+    'slope-tie':'assert not result.inflation_on.any()',
+    'confirmation-cut':'assert not c.execute',
+    'vintage-receipt':'assert (p.SPY.iloc[0],m.iloc[0])',
+    'drift-fee':'assert value==pytest.approx',
+    'backup-quarantine':'assert db.execute',
+    'mutable-parent':"assert Q(book['unsettled']['USD'])",
     'stale-price-check': 'STALE_PRICES',
     'duplicate-submit-check': 'broker.calls',
     'manual-transaction': 'observer.execute',

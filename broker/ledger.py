@@ -20,6 +20,9 @@ from broker.security import private_database
 TERMINAL = {'FILLED', 'CANCELED', 'REJECTED', 'REPLACED'}
 KNOWN = TERMINAL | {'PENDING', 'PARTIAL_FILLED', 'PENDING_CANCEL', 'PENDING_REPLACE', 'CANCEL_REJECTED', 'REPLACE_REJECTED'}
 SCHEMA = """
+CREATE TABLE IF NOT EXISTS replacement_cuts(
+ account TEXT NOT NULL, child TEXT NOT NULL, parent TEXT NOT NULL, payload TEXT NOT NULL,
+ PRIMARY KEY(account,child));
 CREATE TABLE IF NOT EXISTS scan_epoch(account TEXT PRIMARY KEY, scan_id TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS execution_schema(version INTEGER PRIMARY KEY);
 INSERT OR IGNORE INTO execution_schema VALUES(1);
@@ -99,7 +102,9 @@ def normalized(row, source):
 
 
 class Ledger:
-    def __init__(self, path, *, clock=lambda: utc()):
+    def __init__(self, path, *, clock=lambda: utc(), admin_authorizer=None):
+        self.admin_authorizer = admin_authorizer
+        self.epoch_guard = None
         self.owner = ContextVar('writer_owner', default=None)
         self.scan = ContextVar('scan', default=None)
         self.path, self.clock = str(path), clock
@@ -121,7 +126,11 @@ class Ledger:
         context = self.scan.get()
         scan = context[0] if context else None
         with self.transaction() as conn:
+            grant = None
             def check():
+                nonlocal grant
+                if self.epoch_guard:
+                    self.epoch_guard(conn,account)
                 row = conn.execute('SELECT * FROM stream_state WHERE account=?',(account,)).fetchone()
                 if row and row['state'] != 'DISCONNECTED':
                     age = (self.now()-utc(row['updated_at'])).total_seconds()
@@ -129,8 +138,19 @@ class Ledger:
                         raise SafetyError('STREAM_LEASE_LOST')
                 elif owner:
                     raise SafetyError('STREAM_LEASE_LOST')
-                elif row:
+                elif row and not admin:
                     raise SafetyError('STREAM_LEASE_LOST')
+                if admin:
+                    if not self.admin_authorizer:
+                        raise SafetyError('ADMIN_REQUIRED')
+                    if grant is None:
+                        generation = conn.execute('SELECT generation FROM ledger_accounts WHERE account=?',(account,)).fetchone()[0]
+                        scope = (account,admin,generation,row['generation'] if row else None)
+                        grant = self.admin_authorizer(*scope)
+                        if not grant or grant[:-1] != scope:
+                            raise SafetyError('ADMIN_SCOPE_MISMATCH')
+                    if not 0 < (utc(grant[-1])-self.now()).total_seconds() <= 90:
+                        raise SafetyError('ADMIN_EXPIRED')
                 if scan is not None:
                     epoch = conn.execute('SELECT scan_id FROM scan_epoch WHERE account=?',(account,)).fetchone()
                     if not epoch or epoch[0] != scan:
@@ -225,7 +245,8 @@ class Ledger:
             raise SafetyError('FUTURE_OBSERVATION')
         row=normalized(raw, source)
         digest=hashlib.sha256((canonical(row)+(str(correction_evidence) if correction_evidence else '')).encode()).hexdigest()
-        with self.writer(account, expected_generation) as conn:
+        permission = ('CORRECTION',row['orderId'],digest) if correction_evidence else False
+        with self.writer(account, expected_generation,admin=permission) as conn:
             account_row=conn.execute('SELECT * FROM ledger_accounts WHERE account=?',(account,)).fetchone()
             if account_row is None:
                 raise SafetyError('UNKNOWN_LEDGER_ACCOUNT')
@@ -293,15 +314,18 @@ class Ledger:
                 return disposition
             role=link['role'] if link else 'TRADE'
             if link and link['semantics']=='CARRY_FORWARD' and not previous:
-                parent=conn.execute('SELECT payload FROM ledger_orders WHERE account=? AND order_id=?',(account,link['parent'])).fetchone()
+                parent=conn.execute('SELECT payload FROM replacement_cuts WHERE account=? AND child=?',(account,row['orderId'])).fetchone()
                 if not parent: raise SafetyError('REPLACEMENT_PARENT_REQUIRED')
                 base=json.loads(parent[0])
-                if amounts(row)[0]<amounts(base)[0]:
+                if any(a<b for a,b in zip(amounts(row),amounts(base))):
                     self._issue(conn,account,row['orderId'],'REPLACEMENT_SEMANTICS_CONFLICT')
                     return 'REPLACEMENT_SEMANTICS_CONFLICT'
             conn.execute("INSERT INTO ledger_orders(account,order_id,payload,baseline,role) VALUES(?,?,?,?,?) ON CONFLICT(account,order_id) DO UPDATE SET payload=excluded.payload,role=excluded.role",
                          (account,row['orderId'],canonical(row),canonical(base),role))
             conn.execute('UPDATE ledger_accounts SET generation=generation+1,checked_generation=-1 WHERE account=?',(account,))
+            for cut in conn.execute('SELECT payload FROM replacement_cuts WHERE account=? AND parent=?',(account,row['orderId'])):
+                if amounts(row) != amounts(json.loads(cut[0])):
+                    self._issue(conn,account,row['orderId'],'PARENT_CUT_CHANGED')
             if correction_evidence:
                 conn.execute("UPDATE ledger_issues SET resolved_at=?,evidence=? WHERE account=? AND order_id=? AND code IN ('CUMULATIVE_REGRESSION','COST_CORRECTION_REQUIRED') AND resolved_at IS NULL",
                              (self.now().isoformat(),str(correction_evidence),account,row['orderId']))
@@ -316,10 +340,15 @@ class Ledger:
             old=conn.execute('SELECT * FROM ledger_links WHERE account=? AND order_id=?',(account,order_id)).fetchone()
             values=(account,order_id,role,parent,semantics,evidence)
             if old and tuple(old)!=values: raise SafetyError('ORDER_RELATION_CONFLICT')
+            if old:
+                return
+            if parent == order_id:
+                raise SafetyError('ORDER_RELATION_CONFLICT')
             conn.execute('INSERT OR IGNORE INTO ledger_links VALUES(?,?,?,?,?,?)',values)
             if semantics=='CARRY_FORWARD':
                 previous=conn.execute('SELECT payload FROM ledger_orders WHERE account=? AND order_id=?',(account,parent)).fetchone()
                 if not previous: raise SafetyError('REPLACEMENT_PARENT_REQUIRED')
+                conn.execute('INSERT INTO replacement_cuts VALUES(?,?,?,?)',(account,order_id,parent,previous[0]))
                 conn.execute('UPDATE ledger_orders SET baseline=?,role=? WHERE account=? AND order_id=?',(previous[0],role,account,order_id))
             else:
                 conn.execute('UPDATE ledger_orders SET role=? WHERE account=? AND order_id=?',(role,account,order_id))
@@ -342,7 +371,7 @@ class Ledger:
         if kind in {'WITHDRAWAL','FEE'} and (not cash or any(signed(v)>=0 for v in cash.values()) or quantities): raise SafetyError('INVALID_DEBIT')
         if kind=='FX' and (set(cash)!={'USD','KRW'} or signed(cash['USD'])*signed(cash['KRW'])>=0 or quantities): raise SafetyError('FX_REQUIRES_TWO_OPPOSITE_LEGS')
         payload={'kind':kind,'effective_at':at.isoformat(),'source':source,'cash':cash,'holdings':quantities,'replaces':replaces}
-        with self.writer(account, admin=True) as conn:
+        with self.writer(account, admin='MOVEMENT') as conn:
             baseline=conn.execute('SELECT cutover FROM ledger_accounts WHERE account=?',(account,)).fetchone()
             if not baseline or at<=utc(baseline['cutover']): raise SafetyError('MOVEMENT_BEFORE_BASELINE')
             old=conn.execute('SELECT payload FROM ledger_movements WHERE account=? AND movement_id=?',(account,movement_id)).fetchone()
@@ -361,7 +390,7 @@ class Ledger:
     def confirm_settlement(self,account,reference,*,confirmed_at,source):
         at=utc(confirmed_at)
         if not source or at>self.now():raise SafetyError('SETTLEMENT_EVIDENCE_REQUIRED')
-        with self.writer(account, admin=True) as conn:
+        with self.writer(account, admin='SETTLEMENT') as conn:
             if reference.startswith('baseline:'):
                 base=conn.execute('SELECT baseline FROM ledger_accounts WHERE account=?',(account,)).fetchone()
                 try: entry=json.loads(base[0])['unsettled'][int(reference.split(':')[1])]
@@ -373,7 +402,9 @@ class Ledger:
                 row=json.loads(item['payload']);baseline=json.loads(item['baseline'])
                 link=conn.execute('SELECT * FROM ledger_links WHERE account=? AND order_id=?',(account,reference)).fetchone()
                 if link and link['semantics']=='CARRY_FORWARD':
-                    baseline=json.loads(conn.execute('SELECT payload FROM ledger_orders WHERE account=? AND order_id=?',(account,link['parent'])).fetchone()[0])
+                    baseline=self._fixed_cut(conn,account,reference)
+                    if conn.execute('SELECT 1 FROM ledger_issues WHERE account=? AND resolved_at IS NULL',(account,)).fetchone():
+                        raise SafetyError('LEDGER_REVIEW_REQUIRED')
                 if any(row['execution'].get(k) is None for k in ('filledAmount','commission','tax')):
                     raise SafetyError('INCOMPLETE_SETTLEMENT_COST')
                 _,amount,fee,tax=amounts(row);_,ba,bf,bt=amounts(baseline) if baseline else (Decimal(0),)*4
@@ -389,6 +420,13 @@ class Ledger:
             conn.execute('INSERT INTO ledger_settlements VALUES(?,?,?,?,?) ON CONFLICT(account,reference) DO UPDATE SET confirmed_at=excluded.confirmed_at,source=excluded.source,cash=excluded.cash',values)
             conn.execute('UPDATE ledger_accounts SET generation=generation+1,checked_generation=-1 WHERE account=?',(account,))
             return 'APPLIED'
+
+    @staticmethod
+    def _fixed_cut(conn,account,child):
+        cut=conn.execute('SELECT payload FROM replacement_cuts WHERE account=? AND child=?',(account,child)).fetchone()
+        if not cut:
+            raise SafetyError('REPLACEMENT_CUT_UNVERIFIED')
+        return json.loads(cut[0])
 
     def _balances(self,conn,account,as_of):
         record=conn.execute('SELECT * FROM ledger_accounts WHERE account=?',(account,)).fetchone()
@@ -414,7 +452,9 @@ class Ledger:
             if link and link['semantics']=='CARRY_FORWARD':
                 parent=conn.execute('SELECT payload FROM ledger_orders WHERE account=? AND order_id=?',(account,link['parent'])).fetchone()
                 if not parent:raise SafetyError('REPLACEMENT_PARENT_REQUIRED')
-                baseline=json.loads(parent[0])
+                baseline=self._fixed_cut(conn,account,item['order_id'])
+                if amounts(json.loads(parent[0])) != amounts(baseline):
+                    complete=False
             quantity,amount,fee,tax=amounts(row)
             bq,ba,bf,bt=amounts(baseline) if baseline else (Decimal(0),)*4
             if quantity<bq:complete=False
@@ -440,7 +480,7 @@ class Ledger:
 
     def rebuild_projection(self,account):
         """Rebuild materialized orders from the immutable accepted journal and seeds."""
-        with self.writer(account, admin=True) as conn:
+        with self.writer(account, admin='REBUILD') as conn:
             account_row=conn.execute('SELECT cutover FROM ledger_accounts WHERE account=?',(account,)).fetchone()
             if not account_row:raise SafetyError('UNKNOWN_LEDGER_ACCOUNT')
             seeds={r['order_id']:json.loads(r['payload']) for r in conn.execute('SELECT * FROM ledger_baseline_orders WHERE account=?',(account,))}
@@ -453,7 +493,9 @@ class Ledger:
                 if baseline is None and identifier in first:
                     initial=first[identifier];filled_at=initial['execution'].get('filledAt')
                     if utc(initial['orderedAt'])<=utc(account_row['cutover']) and initial['status'] in TERMINAL and (not amounts(initial)[0] or (filled_at and utc(filled_at)<=utc(account_row['cutover']))):baseline=initial
-                link=conn.execute('SELECT role FROM ledger_links WHERE account=? AND order_id=?',(account,identifier)).fetchone()
+                link=conn.execute('SELECT role,semantics FROM ledger_links WHERE account=? AND order_id=?',(account,identifier)).fetchone()
+                if link and link['semantics']=='CARRY_FORWARD':
+                    baseline=self._fixed_cut(conn,account,identifier)
                 conn.execute('INSERT INTO ledger_orders VALUES(?,?,?,?,?)',(account,identifier,canonical(row),canonical(baseline),link['role'] if link else 'TRADE'))
             conn.execute('UPDATE ledger_accounts SET generation=generation+1,checked_generation=-1,halted=1 WHERE account=?',(account,))
 

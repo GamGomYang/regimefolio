@@ -13,6 +13,7 @@ import json
 import sqlite3
 import uuid
 
+from broker import witness
 from broker.engine import Engine, ACTIVE
 from broker.ledger import Ledger, canonical, amounts, TERMINAL
 from safety import SafetyError, decimal, utc, fresh
@@ -39,8 +40,9 @@ CREATE TABLE IF NOT EXISTS execution_links(
 
 
 class TradingService:
-    def __init__(self,path,client,*,clock=lambda:utc(),limits=None,market_db=None,market_guard=None,replacement_semantics=None,replacement_evidence=None,offline=False):
+    def __init__(self,path,client,*,clock=lambda:utc(),limits=None,market_db=None,market_guard=None,replacement_semantics=None,replacement_evidence=None,offline=False,journal_path=None):
         self.offline = offline is True and not isinstance(client,TossClient)
+        self.journal_path = journal_path or str(path)+'.dispatch.db'
         self.engine=Engine(path,clock=clock,limits=limits)
         self.ledger=Ledger(path,clock=clock)
         self.client=client
@@ -49,7 +51,14 @@ class TradingService:
         self.market_guard=market_guard
         self.replacement_semantics=replacement_semantics
         self.replacement_evidence=replacement_evidence
-        with closing(self.ledger.connect()) as conn: conn.executescript(SCHEMA)
+        with closing(self.ledger.connect()) as conn: conn.executescript(SCHEMA+witness.SCHEMA)
+
+        if self.offline:
+            self.ledger.epoch_guard = self._writer_epoch
+
+    def _writer_epoch(self,conn,account):
+        if conn.execute('SELECT 1 FROM recovery_epoch WHERE account=?',(account,)).fetchone():
+            witness.check(conn,account,self.journal_path)
 
     def _market_ready(self):
         if self.market_guard is not None:
@@ -90,6 +99,20 @@ class TradingService:
         if conn.execute("SELECT 1 FROM execution_operations x JOIN order_intents o ON o.id=x.intent_id WHERE o.account=? AND x.state IN ('SUBMITTING','UNKNOWN','ACKNOWLEDGED')",(self.account,)).fetchone():
             raise SafetyError('UNRESOLVED_OPERATION')
 
+    def restore_epoch(self, journal_path):
+        # Explicit offline recovery still requires a new stream and reconciliation.
+        if not self.offline:
+            raise SafetyError('RESTORE_DISABLED')
+        with self.ledger.transaction() as conn:
+            if conn.execute("SELECT 1 FROM execution_operations WHERE state IN ('SUBMITTING','UNKNOWN','ACKNOWLEDGED')").fetchone():
+                raise SafetyError('UNRESOLVED_OPERATION')
+            witness.check(conn,self.account,journal_path,restore=True)
+            conn.execute('UPDATE ledger_accounts SET halted=1,checked_generation=-1 WHERE account=?',(self.account,))
+            conn.execute('UPDATE broker_accounts SET stopped=1,reconciled=0 WHERE account=?',(self.account,))
+            conn.execute("UPDATE stream_state SET state='DISCONNECTED',generation=NULL WHERE account=?",(self.account,))
+            conn.execute('DELETE FROM scan_epoch WHERE account=?',(self.account,))
+        self.journal_path=journal_path
+
     def enable(self):
         """Explicit local release after read-only verification. Doesn't send an order."""
         if not self.offline:
@@ -100,8 +123,28 @@ class TradingService:
             if not stream or stream['state']!='READY':raise SafetyError('STREAM_NOT_READY')
             fresh(stream['updated_at'],self.ledger.now(),30)
             if conn.execute("SELECT 1 FROM execution_operations x JOIN order_intents o ON o.id=x.intent_id WHERE o.account=? AND x.state IN ('SUBMITTING','UNKNOWN','ACKNOWLEDGED')",(self.account,)).fetchone():raise SafetyError('UNRESOLVED_OPERATION')
+            witness.enroll(conn,self.account,self.journal_path)
+            witness.check(conn,self.account,self.journal_path)
             conn.execute('UPDATE ledger_accounts SET halted=0 WHERE account=?',(self.account,))
             conn.execute('UPDATE broker_accounts SET stopped=0 WHERE account=?',(self.account,))
+
+    def _chain_totals(self,conn,intent):
+        filled=spent=Decimal(0)
+        rows=conn.execute('''SELECT l.order_id,l.payload,r.semantics FROM ledger_orders l
+            JOIN execution_links x ON x.account=l.account AND x.order_id=l.order_id
+            JOIN ledger_links r ON r.account=l.account AND r.order_id=l.order_id
+            WHERE x.intent_id=? AND l.account=? AND l.role='TRADE' ''',(intent,self.account))
+        for entry in rows:
+            snapshot=json.loads(entry['payload'])
+            if snapshot['status'] in {'REPLACE_REJECTED','CANCEL_REJECTED'}:
+                continue
+            q,a,f,t=amounts(snapshot)
+            if entry['semantics']=='CARRY_FORWARD':
+                base=self.ledger._fixed_cut(conn,self.account,entry['order_id'])
+                q,a,f,t=(x-y for x,y in zip((q,a,f,t),amounts(base)))
+            filled+=q
+            spent+=a+f+t
+        return filled,spent
 
     def _authorization(self, conn, intent_id, kind, request, quote):
         """Only synthetic evidence is supported until a certified provider exists."""
@@ -123,6 +166,8 @@ class TradingService:
         epoch = conn.execute('SELECT scan_id FROM scan_epoch WHERE account=?',(self.account,)).fetchone()
         if not epoch or not self.offline:
             raise SafetyError('VERIFIED_CUT_REQUIRED')
+        witness.check(conn,self.account,self.journal_path)
+        gross = Decimal(0)
         vector = [tuple(row),tuple(account),tuple(broker),tuple(stream),epoch[0],kind,request,quote]
         if kind != 'CANCEL':
             fresh(quote['timestamp'],now,self.engine.limits.quote_age_seconds)
@@ -161,6 +206,28 @@ class TradingService:
                     orders.append(item)
             if kind == 'MODIFY' and (not found or remaining > Decimal(row['quantity'])):
                 raise SafetyError('INVALID_RESERVATION')
+            spent = Decimal(0)
+            if kind=='MODIFY':
+                parent=conn.execute('''SELECT l.payload FROM ledger_orders l
+                    JOIN execution_links x ON l.account=x.account AND l.order_id=x.order_id
+                    WHERE x.intent_id=? AND l.account=? AND l.order_id=? AND x.role='TRADE' ''',
+                    (intent_id,self.account,row['broker_id'])).fetchone()
+                if not parent or request['order_id']!=row['broker_id']:
+                    raise SafetyError('UNVERIFIED_PARENT')
+                snapshot=json.loads(parent[0])
+                filled,spent=self._chain_totals(conn,intent_id)
+                if (snapshot['status'] not in {'PENDING','PARTIAL_FILLED'}
+                        or remaining != Decimal(row['quantity'])-filled or remaining<=0):
+                    raise SafetyError('UNVERIFIED_REMAINDER')
+            gross=remaining*decimal(request['price'])
+            if spent+gross*(1+self.engine.limits.fee_buffer)>self.engine.limits.order_usd:
+                raise SafetyError('ORDER_LIMIT')
+            submitted=sum((Decimal(r[0]) for r in conn.execute(
+                'SELECT gross FROM dispatch_log WHERE account=? AND day=?',
+                (self.account,day.isoformat()))),Decimal(0))
+            if submitted+gross>self.engine.limits.daily_usd:
+                raise SafetyError('DAILY_LIMIT')
+            vector.extend([str(spent),str(gross),str(submitted)])
             # A single-symbol synthetic cut. Multi-asset valuation requires separate evidence.
             cut = dict(active=[symbol],weights=json.loads(signal[1],parse_float=str),prices={symbol:quote['lastPrice']},
                        nav=snap['nav'],holdings=held,settled_usd=cash['settled']['USD'],
@@ -172,7 +239,7 @@ class TradingService:
             if signed != remaining * (1 if row['side']=='BUY' else -1):
                 raise SafetyError('TARGET_QUANTITY_EXCEEDED')
             vector.extend([tuple(signal),signed])
-        return hashlib.sha256(canonical(vector).encode()).hexdigest()
+        return hashlib.sha256(canonical(vector).encode()).hexdigest(),str(gross)
 
     def _new_operation(self,conn,intent,kind,request,predecessor=None,quote=None):
         operation_id=str(uuid.uuid4())
@@ -181,7 +248,7 @@ class TradingService:
                      (operation_id,intent,kind,'SUBMITTING',predecessor,None,text,hashlib.sha256(text.encode()).hexdigest(),self.ledger.now().isoformat(),None))
         # Any write invalidates the previously reconciled account snapshot.
         conn.execute('UPDATE ledger_accounts SET checked_generation=-1 WHERE account=?',(self.account,))
-        digest = self._authorization(conn,intent,kind,request,quote)
+        digest,_ = self._authorization(conn,intent,kind,request,quote)
         conn.execute('INSERT INTO dispatch_seals(op,digest,quote) VALUES(?,?,?)',
                      (operation_id,digest,canonical(quote)))
         return operation_id
@@ -240,13 +307,6 @@ class TradingService:
             if abs(price-reference)/reference>self.engine.limits.max_price_deviation:raise SafetyError('PRICE_DEVIATION')
             now=self.ledger.now(); day=now.tz_convert('America/New_York').tz_localize(None).normalize();cal=live_core.nyse_calendar()
             if not cal.is_session(day) or not cal.session_open(day)<=now<cal.session_close(day):raise SafetyError('OUTSIDE_REGULAR_SESSION')
-            amount=Decimal(row['quantity'])*price
-            if amount>self.engine.limits.order_usd:raise SafetyError('ORDER_LIMIT')
-            all_orders=conn.execute("SELECT quantity,price,submitted_at FROM order_intents WHERE account=? AND state!='PLANNED'",(self.account,)).fetchall()
-            spent=sum((Decimal(r['quantity'])*Decimal(r['price']) for r in all_orders if r['submitted_at'] and utc(r['submitted_at']).tz_convert('America/New_York').date()==day.date()),Decimal(0))
-            if spent+amount>self.engine.limits.daily_usd:raise SafetyError('DAILY_LIMIT')
-            snapshot=json.loads(account['snapshot'])
-            if row['side']=='BUY' and amount*(1+self.engine.limits.fee_buffer)>Decimal(snapshot['buying_power']):raise SafetyError('INSUFFICIENT_BUYING_POWER')
             operation=self._new_operation(conn,intent_id,'MODIFY',{'order_id':row['broker_id'],'price':str(price),'semantics':self.replacement_semantics,'contract':self.replacement_evidence},row['broker_id'],quote)
         self._transmit(operation)
         return operation
@@ -268,10 +328,12 @@ class TradingService:
                     raise SafetyError('DISPATCH_NOT_AUTHORIZED')
                 if operation['kind']!='CANCEL':
                     self._market_ready()
-                digest=self._authorization(conn,operation['intent_id'],operation['kind'],
+                digest,gross=self._authorization(conn,operation['intent_id'],operation['kind'],
                                            json.loads(operation['request']),json.loads(seal['quote']))
                 if digest!=seal['digest']:
                     raise SafetyError('STALE_DISPATCH')
+                day=self.ledger.now().tz_convert('America/New_York').date().isoformat()
+                witness.check(conn,self.account,self.journal_path,reserve=(operation,day,gross))
             except (SafetyError, KeyError, TypeError, ValueError, ArithmeticError):
                 conn.execute("UPDATE execution_operations SET state='REJECTED' WHERE id=?",(operation_id,))
                 conn.execute('UPDATE dispatch_seals SET aborted=1 WHERE op=?',(operation_id,))
@@ -338,16 +400,7 @@ class TradingService:
             if result=='DUPLICATE' and conn.execute('SELECT 1 FROM ledger_issues WHERE account=? AND order_id=? AND resolved_at IS NULL',(self.account,order_id)).fetchone():
                 return 'DISPUTED'
             intent=conn.execute('SELECT * FROM order_intents WHERE id=?',(link['intent_id'],)).fetchone()
-            chain_quantity=Decimal(0)
-            for economic in conn.execute("SELECT l.order_id,l.payload FROM ledger_orders l JOIN execution_links x ON x.account=l.account AND x.order_id=l.order_id WHERE x.intent_id=? AND l.role='TRADE'",(intent['id'],)):
-                snapshot=json.loads(economic['payload'])
-                if snapshot['status'] in {'CANCEL_REJECTED','REPLACE_REJECTED'}:continue
-                quantity=amounts(snapshot)[0]
-                relation=conn.execute('SELECT parent,semantics FROM ledger_links WHERE account=? AND order_id=?',(self.account,economic['order_id'])).fetchone()
-                if relation and relation['semantics']=='CARRY_FORWARD':
-                    parent=conn.execute('SELECT payload FROM ledger_orders WHERE account=? AND order_id=?',(self.account,relation['parent'])).fetchone()
-                    if parent:quantity-=amounts(json.loads(parent[0]))[0]
-                chain_quantity+=quantity
+            chain_quantity,_=self._chain_totals(conn,intent['id'])
             if chain_quantity>Decimal(intent['quantity']):
                 self.ledger._issue(conn,self.account,order_id,'INTENT_OVERFILL')
             if op['kind']=='CREATE':conn.execute("UPDATE execution_operations SET state='CONFIRMED' WHERE id=?",(op['id'],))

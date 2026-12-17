@@ -366,21 +366,11 @@ class Engine:
             return state
 
     def mark_restored(self):
+        from broker.witness import quarantine
         with self.transaction() as conn:
-            conn.execute('UPDATE broker_accounts SET stopped=1,reconciled=0')
+            quarantine(conn)
 
     def backup(self, destination):
-        destination = Path(destination)
-        if destination.exists():
-            raise SafetyError('BACKUP_TARGET_EXISTS')
-        private_database(destination, exclusive=True)
-        with closing(self.connection()) as source, closing(sqlite3.connect(destination)) as target:
-            source.backup(target)
-            if target.execute('PRAGMA integrity_check').fetchone()[0] != 'ok':
-                raise SafetyError('BACKUP_INVALID')
-            target.execute('UPDATE broker_accounts SET stopped=1,reconciled=0')
-            tables={r[0] for r in target.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-            if 'ledger_accounts' in tables:target.execute('UPDATE ledger_accounts SET halted=1,checked_generation=-1')
-            if 'stream_state' in tables:target.execute("UPDATE stream_state SET state='DISCONNECTED',generation=NULL")
-            target.commit()
-        return destination
+        from broker.witness import publish_backup
+        with closing(self.connection()) as source:
+            return publish_backup(source,destination)

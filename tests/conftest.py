@@ -11,3 +11,9 @@ def no_external_network(monkeypatch):
             raise AssertionError('External network forbidden in automated tests')
         return original(sock, address)
     monkeypatch.setattr(socket.socket, 'connect', connect)
+
+
+@pytest.fixture(scope='session', autouse=True)
+def record_revision(record_testsuite_property):
+    from verification_identity import identity
+    record_testsuite_property('source_revision',identity())

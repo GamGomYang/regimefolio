@@ -26,6 +26,10 @@ def order(order_id='a',quantity='5',filled='0',amount=None,fee='0',tax='0',statu
 @pytest.fixture
 def ledger(tmp_path):
     ledger=Ledger(tmp_path/'ledger.db',clock=lambda:NOW)
+    # Explicit, short-lived synthetic administrator for statement fixtures.
+    from safety import utc
+    import datetime
+    ledger.admin_authorizer=lambda *scope:(*scope,utc(ledger.clock())+datetime.timedelta(seconds=30))
     ledger.bootstrap('1',holdings={},settled={'USD':'1000','KRW':'100000'},unsettled=[],cutover=CUTOVER,source='verified opening statement')
     return ledger
 

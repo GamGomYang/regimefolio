@@ -1,0 +1,243 @@
+{
+  "head": "359afb63e31f63271577a47383397e37fdcd9804",
+  "branch": "main",
+  "start_tree": "clean",
+  "index": "clean",
+  "nested_gitlink_excluded": "165dc7ea3fe72e3c08fa1cf2f930de06b0b931f8",
+  "decision": "OFFLINE_IMPLEMENTATION_INCOMPLETE",
+  "production_changes": [],
+  "artifacts": [
+    "phase-next-baseline.md",
+    "phase-next-strategy-results.md",
+    "phase-next-execution-results.md",
+    "phase-next-evidence.json",
+    "phase-next-mutation-results.json",
+    "phase-next-handoff.md"
+  ],
+  "gates": {
+    "G0": "NO-GO",
+    "G1": "NO-GO",
+    "G2": "NO-GO",
+    "G3": "NO-GO",
+    "G4": "NO-GO",
+    "G5": "NO-GO",
+    "G6": "NO-GO",
+    "G7": "NO-GO",
+    "G8": "NO-GO",
+    "G9": "NO-GO"
+  },
+  "review": "phase-next-handoff.md",
+  "commands": [
+    ".venv/bin/python ../observe.py safety",
+    ".venv/bin/python ../observe.py verification"
+  ],
+  "observer_source": "import sys,runpy,json\nfrom pathlib import Path\nfrom xml.etree import ElementTree as ET\nsys.path.insert(0,'scripts')\nimport mutation_runner as m\noriginal=m.detected\ndef audit(root,node,name):\n ok=original(root,node,name)\n failure=ET.parse(root/'mutation.xml').find('.//failure')\n trace=(failure.text or '').splitlines() if failure is not None else []\n with open('../'+sys.argv[1]+'.jsonl','a') as out:\n  print(json.dumps(dict(name=name,node=node,detected=ok,location=trace[0] if trace else '',condition=m.EXPECT.get(name,'DID NOT RAISE'),kind=failure.get('message','').split(':')[0][:26] if failure is not None else None)),file=out)\n return ok\nm.detected=audit\nrunpy.run_path('scripts/check_'+sys.argv[1]+'_mutations.py',run_name='__main__')\n",
+  "results": {
+    "safety": [
+      {
+        "name": "stale-price-check",
+        "node": "tests/test_safety_regressions.py::test_stale_price_and_macro_block",
+        "detected": true,
+        "location": "tests/test_safety_regressions.py:31: in test_stale_price_and_macro_block",
+        "condition": "STALE_PRICES",
+        "kind": "AssertionError"
+      },
+      {
+        "name": "duplicate-submit-check",
+        "node": "tests/test_order_engine.py::test_lost_response_no_retry_even_after_restart",
+        "detected": true,
+        "location": "tests/test_order_engine.py:74: in test_lost_response_no_retry_even_after_restart",
+        "condition": "broker.calls",
+        "kind": "assert 2 == 1\n +  where 2 "
+      },
+      {
+        "name": "manual-transaction",
+        "node": "tests/test_safety_regressions.py::test_rollback_visible_to_observer",
+        "detected": true,
+        "location": "tests/test_safety_regressions.py:193: in test_rollback_visible_to_observer",
+        "condition": "observer.execute",
+        "kind": "assert 1 == 0"
+      },
+      {
+        "name": "holdings-reconciliation",
+        "node": "tests/test_order_engine.py::test_stop_and_mismatch_block_new_orders",
+        "detected": true,
+        "location": "tests/test_order_engine.py:155: in test_stop_and_mismatch_block_new_orders",
+        "condition": "engine.reconcile",
+        "kind": "AssertionError"
+      },
+      {
+        "name": "acceptance-is-not-fill",
+        "node": "tests/test_order_engine.py::test_normal_order_fill_duplicate_and_cash_separation",
+        "detected": true,
+        "location": "tests/test_order_engine.py:60: in test_normal_order_fill_duplicate_and_cash_separation",
+        "condition": "engine.positions",
+        "kind": "AssertionError"
+      },
+      {
+        "name": "write-never-retry",
+        "node": "tests/test_execution_service.py::test_write_errors_never_retry[500]",
+        "detected": true,
+        "location": "tests/test_execution_service.py:222: in test_write_errors_never_retry",
+        "condition": "POST retried",
+        "kind": "Failed"
+      },
+      {
+        "name": "cancel-record-not-economic-fill",
+        "node": "tests/test_execution_ledger.py::test_cancel_record_is_not_second_execution",
+        "detected": true,
+        "location": "tests/test_execution_ledger.py:183: in test_cancel_record_is_not_second_execution",
+        "condition": "ledger.balances",
+        "kind": "AssertionError"
+      },
+      {
+        "name": "stream-readiness-gate",
+        "node": "tests/test_execution_service.py::test_ready_checks_stream",
+        "detected": true,
+        "location": "tests/test_execution_service.py:267: in test_ready_checks_stream",
+        "condition": "DID NOT RAISE",
+        "kind": "Failed"
+      },
+      {
+        "name": "cash-reconciliation",
+        "node": "tests/test_execution_ledger.py::test_buying_power_cannot_replace_cash_statement",
+        "detected": true,
+        "location": "tests/test_execution_ledger.py:208: in test_buying_power_cannot_replace_cash_statement",
+        "condition": "ledger.reconcile",
+        "kind": "AssertionError"
+      },
+      {
+        "name": "write-opt-in",
+        "node": "tests/test_toss_client.py::test_valid_payload_disabled_at_wire",
+        "detected": true,
+        "location": "tests/test_toss_client.py:211: in test_valid_payload_disabled_at_wire",
+        "condition": "len(wire.calls)",
+        "kind": "assert 2 == 0\n +  where 2 "
+      }
+    ],
+    "verification": [
+      {
+        "name": "target-quantity",
+        "node": "tests/test_target_guard.py::test_quantity_cap_independent_of_cash_limit",
+        "detected": true,
+        "location": "tests/test_target_guard.py:40: in test_quantity_cap_independent_of_cash_limit",
+        "condition": "DID NOT RAISE",
+        "kind": "Failed"
+      },
+      {
+        "name": "target-direction",
+        "node": "tests/test_target_guard.py::test_reverse_with_sellable",
+        "detected": true,
+        "location": "tests/test_target_guard.py:45: in test_reverse_with_sellable",
+        "condition": "DID NOT RAISE",
+        "kind": "Failed"
+      },
+      {
+        "name": "plan-freshness",
+        "node": "tests/test_target_guard.py::test_pending_buy_consumes_target_and_stale_blocks",
+        "detected": true,
+        "location": "tests/test_target_guard.py:28: in test_pending_buy_consumes_target_and_stale_blocks",
+        "condition": "DID NOT RAISE",
+        "kind": "Failed"
+      },
+      {
+        "name": "stream-fence",
+        "node": "tests/test_verification_p0.py::test_t22_old_stream_owner_cannot_change_ledger",
+        "detected": true,
+        "location": "tests/test_verification_p0.py:70: in test_t22_old_stream_owner_cannot_change_ledger",
+        "condition": "DID NOT RAISE",
+        "kind": "Failed"
+      },
+      {
+        "name": "recovery-owner",
+        "node": "tests/test_verification_p0.py::test_t21_foreign_operation_rejected_before_broker_query",
+        "detected": true,
+        "location": "tests/test_verification_p0.py:43: in test_t21_foreign_operation_rejected_before_broker_query",
+        "condition": "FOREIGN_QUERY",
+        "kind": "Failed"
+      },
+      {
+        "name": "receipt-authenticity",
+        "node": "tests/test_verification_p0.py::test_t21_local_receipt_without_external_verifier_stays_unknown",
+        "detected": true,
+        "location": "tests/test_verification_p0.py:82: in test_t21_local_receipt_without_external_verifier_stays_unknown",
+        "condition": "DID NOT RAISE",
+        "kind": "Failed"
+      },
+      {
+        "name": "dispatch-single-use",
+        "node": "tests/test_verification_p0.py::test_t18_dispatch_right_cannot_be_consumed_twice",
+        "detected": true,
+        "location": "tests/test_verification_p0.py:89: in test_t18_dispatch_right_cannot_be_consumed_twice",
+        "condition": "DID NOT RAISE",
+        "kind": "Failed"
+      },
+      {
+        "name": "scan-generation",
+        "node": "tests/test_verification_p0.py::test_t25_failed_power_scan_invalidates_previous_snapshot",
+        "detected": true,
+        "location": "tests/test_verification_p0.py:57: in test_t25_failed_power_scan_invalidates_previous_snapshot",
+        "condition": "account['reconciled']",
+        "kind": "assert 1 == 0"
+      },
+      {
+        "name": "scan-epoch",
+        "node": "tests/test_verification_p0.py::test_t25_superseded_scan",
+        "detected": true,
+        "location": "tests/test_verification_p0.py:104: in test_t25_superseded_scan",
+        "condition": "DID NOT RAISE",
+        "kind": "Failed"
+      },
+      {
+        "name": "amount-regression",
+        "node": "tests/test_reference_model.py::test_amount_regression_with_progress",
+        "detected": true,
+        "location": "tests/test_reference_model.py:44: in test_amount_regression_with_progress",
+        "condition": "tuple(map(Fraction",
+        "kind": "assert (Fraction(2, ...on("
+      },
+      {
+        "name": "fee-replay",
+        "node": "tests/test_reference_model.py::test_replayed_fee_requires_dispute",
+        "detected": true,
+        "location": "tests/test_reference_model.py:52: in test_replayed_fee_requires_dispute",
+        "condition": "assert disputes",
+        "kind": "AssertionError"
+      },
+      {
+        "name": "lease-expiry",
+        "node": "tests/test_verification_p0.py::test_t22_expired_without_successor",
+        "detected": true,
+        "location": "tests/test_verification_p0.py:120: in test_t22_expired_without_successor",
+        "condition": "DID NOT RAISE",
+        "kind": "Failed"
+      },
+      {
+        "name": "guard-create",
+        "node": "tests/test_verification_p0.py::test_t07_missing_valuation[CREATE]",
+        "detected": true,
+        "location": "tests/test_verification_p0.py:175: in test_t07_missing_valuation",
+        "condition": "DID NOT RAISE",
+        "kind": "Failed"
+      },
+      {
+        "name": "guard-modify",
+        "node": "tests/test_verification_p0.py::test_t07_missing_valuation[MODIFY]",
+        "detected": true,
+        "location": "tests/test_verification_p0.py:175: in test_t07_missing_valuation",
+        "condition": "DID NOT RAISE",
+        "kind": "Failed"
+      },
+      {
+        "name": "lease-at-commit",
+        "node": "tests/test_verification_p0.py::test_t22_expiry_at_commit_rolls_back",
+        "detected": true,
+        "location": "tests/test_verification_p0.py:199: in test_t22_expiry_at_commit_rolls_back",
+        "condition": "DID NOT RAISE",
+        "kind": "Failed"
+      }
+    ]
+  },
+  "limits": "기존 지정 노드와 실패 조건만 판정. 신규 결함용 변이와 수정 후 GREEN 없음. kind는 JUnit 메시지 앞부분.",
+  "matrix": "phase-next-evidence.json"
+}

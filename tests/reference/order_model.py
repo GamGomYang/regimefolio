@@ -47,3 +47,18 @@ def statement(books, usd, krw, settled=(), fx=()):
         available += dollars
         local += won
     return holdings, pending, available, local
+
+
+# State graph for an offline intent. A cancellation request has no economic leg.
+TRANSITIONS = {
+    'NEW': {'ACK':'ACCEPTED','LOSS':'UNKNOWN'},
+    'ACCEPTED': {'PARTIAL':'PARTIALLY_FILLED','DONE':'FILLED','REJECT':'REJECTED',
+                 'CANCEL':'CANCEL_PENDING','REPLACE':'ACCEPTED'},
+    'PARTIALLY_FILLED': {'PARTIAL':'PARTIALLY_FILLED','DONE':'FILLED','CANCEL':'CANCEL_PENDING'},
+    'CANCEL_PENDING': {'CANCELLED':'CANCELED','DONE':'FILLED'},
+    'UNKNOWN': {'LOSS':'UNKNOWN'},
+}
+
+
+def step(state, action):
+    return TRANSITIONS[state][action]

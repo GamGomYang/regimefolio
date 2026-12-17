@@ -48,18 +48,9 @@ def copy_signals(path,market_db):
 
 
 def backup(path,destination):
-    destination=Path(destination)
-    if destination.exists():raise SafetyError('BACKUP_TARGET_EXISTS')
-    fd=os.open(destination,os.O_CREAT|os.O_EXCL|os.O_RDWR,0o600);os.close(fd)
-    with closing(sqlite3.connect(f'file:{path}?mode=ro',uri=True)) as source, closing(sqlite3.connect(destination)) as target:
-        source.backup(target)
-        tables={r[0] for r in target.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-        if 'broker_accounts' in tables:target.execute('UPDATE broker_accounts SET stopped=1,reconciled=0')
-        if 'ledger_accounts' in tables:target.execute('UPDATE ledger_accounts SET halted=1,checked_generation=-1')
-        if 'stream_state' in tables:target.execute("UPDATE stream_state SET state='DISCONNECTED',generation=NULL")
-        target.commit()
-        if target.execute('PRAGMA integrity_check').fetchone()[0]!='ok':raise SafetyError('BACKUP_INVALID')
-    return str(destination)
+    from broker.witness import publish_backup
+    with closing(sqlite3.connect(Path(path).resolve().as_uri()+'?mode=ro',uri=True)) as source:
+        return str(publish_backup(source,destination))
 
 
 def main(argv=None):

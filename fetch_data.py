@@ -1,6 +1,7 @@
 """Fetch daily data needed for the Inflation Compass backtest and store in SQLite."""
 
 import sqlite3
+import vintages
 import io
 from urllib.request import urlopen
 
@@ -52,7 +53,7 @@ def fetch_fred_series(series_id):
     return df.set_index("Date")[series_id]
 
 
-def upsert_prices(conn, prices):
+def upsert_prices(conn, prices, *, published_at=None, received_at=None):
     if prices.empty or not prices.index.is_unique or not prices.columns.is_unique:
         raise SafetyError("INVALID_PRICE_BATCH")
     values = prices.to_numpy(dtype=float)
@@ -62,17 +63,19 @@ def upsert_prices(conn, prices):
     long = long.dropna(subset=["close"])
     long["date"] = long["Date"].dt.strftime("%Y-%m-%d")
     rows = list(long[["date", "ticker", "close"]].itertuples(index=False, name=None))
+    vintages.record(conn,'adjusted_close',rows,published_at,received_at)
     conn.executemany("INSERT OR REPLACE INTO prices (date, ticker, close) VALUES (?, ?, ?)", rows)
     record_ingestion(conn, "yahoo", "adjusted_close", prices.index.max())
 
 
-def upsert_fred_series(conn, series_id, series):
+def upsert_fred_series(conn, series_id, series, *, published_at=None, received_at=None):
     if series.dropna().empty or not series.index.is_unique or np.isinf(series.to_numpy(dtype=float)).any():
         raise SafetyError("INVALID_FRED_BATCH")
     df = series.dropna().reset_index()
     df.columns = ["Date", "value"]
     df["date"] = df["Date"].dt.strftime("%Y-%m-%d")
     rows = [(d, series_id, v) for d, v in zip(df["date"], df["value"])]
+    vintages.record(conn,'fred',rows,published_at,received_at)
     conn.executemany("INSERT OR REPLACE INTO fred_series (date, series_id, value) VALUES (?, ?, ?)", rows)
     record_ingestion(conn, "fred", series_id, series.dropna().index.max())
 
