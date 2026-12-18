@@ -62,3 +62,13 @@ TRANSITIONS = {
 
 def step(state, action):
     return TRANSITIONS[state][action]
+
+
+def balance_at(entries, cutoff):
+    """Independent postings ordered by receipt. Each leg is an economic delta."""
+    book = {"shares":Fraction(), "pending":Fraction(), "USD":Fraction(1000), "KRW":Fraction(100000)}
+    for receipt, changes in entries:
+        if receipt <= cutoff:
+            for field, delta in changes.items():
+                book[field] += Fraction(delta)
+    return book

@@ -2,7 +2,7 @@
 import hashlib
 import json
 import pandas as pd
-from safety import SafetyError, utc
+from safety import AvailabilityError, SafetyError, utc
 
 
 def record(conn, kind, rows, published_at=None, received_at=None):
@@ -10,6 +10,7 @@ def record(conn, kind, rows, published_at=None, received_at=None):
         kind TEXT NOT NULL, day TEXT NOT NULL, symbol TEXT NOT NULL,
         value REAL NOT NULL, published_ns INTEGER, received_ns INTEGER NOT NULL,
         digest TEXT PRIMARY KEY)""")
+    conn.execute('CREATE INDEX IF NOT EXISTS market_edition_history ON market_vintages(kind,day,symbol,published_ns,received_ns DESC)')
     received = utc(received_at).value
     published = None if published_at is None else utc(published_at).value
     if published is not None and published > received:
@@ -18,7 +19,15 @@ def record(conn, kind, rows, published_at=None, received_at=None):
         for day,symbol,value in rows:
             data = (kind,day,symbol,float(value),published,received)
             yield (*data,hashlib.sha256(json.dumps(data).encode()).hexdigest())
-    conn.executemany('INSERT OR IGNORE INTO market_vintages VALUES(?,?,?,?,?,?,?)',observations())
+    # The first receipt identifies an unchanged edition; never shift its as-of boundary.
+    for data in observations():
+        kind,day,symbol,value,pub,rx,_ = data
+        prior = conn.execute("""SELECT value,received_ns FROM market_vintages WHERE kind=? AND day=?
+            AND symbol=? AND published_ns IS ? AND received_ns<=?
+            ORDER BY received_ns DESC LIMIT 1""",(kind,day,symbol,pub,rx)).fetchone()
+        if prior and prior[0] == value:
+            continue
+        conn.execute("INSERT OR IGNORE INTO market_vintages VALUES(?,?,?,?,?,?,?)",data)
 
 
 def history(conn, as_of):
@@ -50,12 +59,16 @@ def shadow_marks(conn, dates, calendar, symbols):
     rows = pd.read_sql("""SELECT day,symbol,value,published_ns,received_ns FROM market_vintages
         WHERE kind='adjusted_close' AND day>=? AND published_ns IS NOT NULL""",
         conn,params=(dates[0].date().isoformat(),),parse_dates=['day'])
-    rows = rows[rows.received_ns <= rows.day.map(cutoffs)]
+    closes = rows.day.map(cutoffs) - pd.Timedelta(minutes=15).value
+    rows = rows[(rows.received_ns >= closes) & (rows.received_ns <= rows.day.map(cutoffs))]
     rows = rows.sort_values(['published_ns','received_ns'])
     if rows.duplicated(['day','symbol','published_ns','received_ns']).any():
         raise SafetyError('AMBIGUOUS_SHADOW_MARK')
     marks = rows.drop_duplicates(['day','symbol'],keep='last').pivot(index='day',columns='symbol',values='value')
     marks = marks.reindex(index=dates,columns=symbols)
-    if marks.isna().any().any() or (marks<=0).any().any():
-        raise SafetyError('SHADOW_MARK_UNAVAILABLE')
+    invalid = (marks.isna() | (marks <= 0)).stack()
+    if invalid.any():
+        day, symbol = invalid[invalid].index[0]
+        deadline = pd.Timestamp(cutoffs[day], tz='UTC')
+        raise AvailabilityError('SHADOW_MARK_UNAVAILABLE', f'{symbol} on {day.date()}, receipt cutoff {deadline}')
     return marks

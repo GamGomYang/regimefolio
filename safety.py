@@ -8,6 +8,14 @@ class SafetyError(ValueError):
     """A stable, non-sensitive error code safe to show in the UI."""
 
 
+class AvailabilityError(SafetyError):
+    """Attach the input and decision deadline to a stable data issue category."""
+
+    def __init__(self, code, detail):
+        super().__init__(f"{code}: {detail}")
+        self.code = code
+
+
 def decimal(value, *, zero=False):
     try:
         if isinstance(value, bool):

@@ -20,6 +20,12 @@ from broker.security import private_database
 TERMINAL = {'FILLED', 'CANCELED', 'REJECTED', 'REPLACED'}
 KNOWN = TERMINAL | {'PENDING', 'PARTIAL_FILLED', 'PENDING_CANCEL', 'PENDING_REPLACE', 'CANCEL_REJECTED', 'REPLACE_REJECTED'}
 SCHEMA = """
+CREATE TABLE IF NOT EXISTS history_start(account TEXT PRIMARY KEY, since INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS order_versions(seq INTEGER PRIMARY KEY,account TEXT,order_id TEXT,
+ at INTEGER NOT NULL,payload TEXT,baseline TEXT,role TEXT,parent TEXT,semantics TEXT);
+CREATE INDEX IF NOT EXISTS order_versions_at ON order_versions(account,order_id,at);
+CREATE TABLE IF NOT EXISTS cash_receipts(account TEXT,kind TEXT,reference TEXT,version TEXT,
+ at INTEGER NOT NULL,PRIMARY KEY(account,kind,reference,version));
 CREATE TABLE IF NOT EXISTS replacement_cuts(
  account TEXT NOT NULL, child TEXT NOT NULL, parent TEXT NOT NULL, payload TEXT NOT NULL,
  PRIMARY KEY(account,child));
@@ -189,11 +195,13 @@ class Ledger:
         seeds = [normalized(r, 'REST') for r in orders]
         with (nullcontext(connection) if connection is not None else self.transaction()) as conn:
             conn.execute('INSERT INTO ledger_accounts(account,baseline,cutover) VALUES(?,?,?)', (account,canonical(baseline),at.isoformat()))
+            conn.execute('INSERT INTO history_start VALUES(?,?)',(account,self.now().value))
             for row in seeds:
                 if utc(row['orderedAt']) > at or (row['execution'].get('filledAt') and utc(row['execution']['filledAt'])>at):
                     raise SafetyError('BASELINE_ORDER_AFTER_CUTOVER')
                 conn.execute('INSERT INTO ledger_baseline_orders VALUES(?,?,?)',(account,row['orderId'],canonical(row)))
                 conn.execute('INSERT INTO ledger_orders VALUES(?,?,?,?,?)', (account,row['orderId'],canonical(row),canonical(row),'TRADE'))
+                self._version(conn,account,row['orderId'])
 
     @staticmethod
     def _cash(values):
@@ -323,6 +331,7 @@ class Ledger:
             conn.execute("INSERT INTO ledger_orders(account,order_id,payload,baseline,role) VALUES(?,?,?,?,?) ON CONFLICT(account,order_id) DO UPDATE SET payload=excluded.payload,role=excluded.role",
                          (account,row['orderId'],canonical(row),canonical(base),role))
             conn.execute('UPDATE ledger_accounts SET generation=generation+1,checked_generation=-1 WHERE account=?',(account,))
+            self._version(conn,account,row['orderId'])
             for cut in conn.execute('SELECT payload FROM replacement_cuts WHERE account=? AND parent=?',(account,row['orderId'])):
                 if amounts(row) != amounts(json.loads(cut[0])):
                     self._issue(conn,account,row['orderId'],'PARENT_CUT_CHANGED')
@@ -330,6 +339,12 @@ class Ledger:
                 conn.execute("UPDATE ledger_issues SET resolved_at=?,evidence=? WHERE account=? AND order_id=? AND code IN ('CUMULATIVE_REGRESSION','COST_CORRECTION_REQUIRED') AND resolved_at IS NULL",
                              (self.now().isoformat(),str(correction_evidence),account,row['orderId']))
             return disposition
+
+    def _version(self, conn, account, order_id):
+        conn.execute("""INSERT INTO order_versions(account,order_id,at,payload,baseline,role,parent,semantics)
+            SELECT o.account,o.order_id,?,o.payload,o.baseline,o.role,l.parent,l.semantics
+            FROM ledger_orders o LEFT JOIN ledger_links l USING(account,order_id)
+            WHERE o.account=? AND o.order_id=?""",(self.now().value,account,order_id))
 
     def bind(self,account,order_id,*,role='TRADE',parent=None,semantics=None,evidence=None,expected_generation=None):
         if role not in {'TRADE','OPERATION'} or semantics not in {None,'INDEPENDENT','CARRY_FORWARD'}:
@@ -352,6 +367,7 @@ class Ledger:
                 conn.execute('UPDATE ledger_orders SET baseline=?,role=? WHERE account=? AND order_id=?',(previous[0],role,account,order_id))
             else:
                 conn.execute('UPDATE ledger_orders SET role=? WHERE account=? AND order_id=?',(role,account,order_id))
+            self._version(conn,account,order_id)
             conn.execute('UPDATE ledger_accounts SET generation=generation+1,checked_generation=-1 WHERE account=?',(account,))
 
     def movement(self, account, movement_id, *, kind, effective_at, source, cash=None, holdings=None, replaces=None):
@@ -383,6 +399,7 @@ class Ledger:
             if kind=='CORRECTION':
                 if not replaces or not conn.execute('SELECT 1 FROM ledger_movements WHERE account=? AND movement_id=?',(account,replaces)).fetchone():
                     raise SafetyError('CORRECTION_REFERENCE_REQUIRED')
+            conn.execute("INSERT INTO cash_receipts VALUES(?,'movement',?,'',?)",(account,movement_id,self.now().value))
             conn.execute('INSERT INTO ledger_movements VALUES(?,?,?)',(account,movement_id,canonical(payload)))
             conn.execute('UPDATE ledger_accounts SET generation=generation+1,checked_generation=-1 WHERE account=?',(account,))
             return 'APPLIED'
@@ -416,6 +433,7 @@ class Ledger:
                 if tuple(old)==(at.isoformat(),source,canonical(cash)):return 'DUPLICATE'
                 if at<=utc(old['confirmed_at']):raise SafetyError('SETTLEMENT_EVIDENCE_CONFLICT')
             values=(account,reference,at.isoformat(),source,canonical(cash))
+            conn.execute("INSERT INTO cash_receipts VALUES(?,'settlement',?,?,?)",(account,reference,at.isoformat(),self.now().value))
             conn.execute('INSERT INTO ledger_settlement_history VALUES(?,?,?,?,?)',values)
             conn.execute('INSERT INTO ledger_settlements VALUES(?,?,?,?,?) ON CONFLICT(account,reference) DO UPDATE SET confirmed_at=excluded.confirmed_at,source=excluded.source,cash=excluded.cash',values)
             conn.execute('UPDATE ledger_accounts SET generation=generation+1,checked_generation=-1 WHERE account=?',(account,))
@@ -501,6 +519,22 @@ class Ledger:
 
     def balances(self,account,as_of=None):
         with self.transaction() as conn:
+            if as_of is not None and utc(as_of) < self.now():
+                when = utc(as_of).value
+                since = conn.execute("SELECT since FROM history_start WHERE account=?",(account,)).fetchone()
+                if not since or when < since[0]:
+                    raise SafetyError("HISTORICAL_COVERAGE_UNAVAILABLE")
+                # Private to this read connection. The economic projection stays shared.
+                conn.execute("""CREATE TEMP TABLE ledger_orders AS SELECT * FROM (
+                    SELECT *,row_number() OVER(PARTITION BY order_id ORDER BY at DESC,seq DESC) n
+                    FROM order_versions WHERE account=? AND at<=?) WHERE n=1""",(account,when))
+                conn.execute("CREATE TEMP VIEW ledger_links AS SELECT * FROM temp.ledger_orders")
+                conn.execute("""CREATE TEMP TABLE ledger_movements AS SELECT m.* FROM main.ledger_movements m
+                    JOIN cash_receipts r ON r.account=m.account AND r.reference=m.movement_id
+                    WHERE r.kind='movement' AND r.at<=?""",(when,))
+                conn.execute("""CREATE TEMP TABLE ledger_settlement_history AS SELECT s.* FROM main.ledger_settlement_history s
+                    JOIN cash_receipts r ON r.account=s.account AND r.reference=s.reference AND r.version=s.confirmed_at
+                    WHERE r.kind='settlement' AND r.at<=?""",(when,))
             return self._balances(conn,account,as_of or self.now())
 
     def reconcile(self,account, *, holdings, settled, unsettled, observed_at, source):

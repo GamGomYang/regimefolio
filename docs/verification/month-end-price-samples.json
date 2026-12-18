@@ -1,0 +1,50 @@
+{
+  "mirror_editions": [
+    {
+      "url": "https://raw.githubusercontent.com/manisahni/marketdata/4621dfc553a5fa52a2e7d6093072f292f0ec47fa/daily_adjclose.csv",
+      "sha256": "8c671f6422042beee1bb4f2dd1aa380cb7f96b7529b482275fc37e53d826f67d",
+      "git_committer_time": "2026-11-18T03:47:44Z",
+      "price_date": "2024-06-28",
+      "adjusted_closes": {
+        "SPY": 530.317383,
+        "XLE": 42.533813,
+        "XLK": 111.62693,
+        "XLU": 31.963364,
+        "XLP": 72.200378,
+        "IEF": 85.368423,
+        "XLI": 118.285217,
+        "XLF": 39.741512,
+        "XLB": 42.333153,
+        "XLV": 140.315506
+      }
+    },
+    {
+      "url": "https://raw.githubusercontent.com/manisahni/marketdata/05fee83dc091e75cd27d03bd813432298246c4a9/daily_adjclose.csv",
+      "sha256": "6d05c7a8b7e3cdd03331666c67118d2b27bf1547928c04d6e2dc7d9daa6e53fe",
+      "git_committer_time": "2026-11-21T17:00:07Z",
+      "price_date": "2024-06-28",
+      "adjusted_closes": {
+        "SPY": 530.317566,
+        "XLE": 42.533813,
+        "XLK": 111.62693,
+        "XLU": 31.963367,
+        "XLP": 72.200378,
+        "IEF": 85.368423,
+        "XLI": 118.285217,
+        "XLF": 39.741508,
+        "XLB": 42.333157,
+        "XLV": 140.315506
+      }
+    }
+  ],
+  "eligibility": "Research only. Git commit times do not establish the original provider publication or the historical local receipt.",
+  "sharadar_sample": {
+    "series": "SFP",
+    "symbol": "SPY",
+    "date": "2026-11-30",
+    "closeadj": 732.92,
+    "lastupdated": "2026-12-07",
+    "source": "https://sharadar.com/docs/funds",
+    "eligibility": "Day precision; previous edition unavailable from this response."
+  }
+}

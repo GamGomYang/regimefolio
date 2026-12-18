@@ -53,9 +53,19 @@ add('T22','phase_execution','t22_unprivileged_admin','t22_admin_expiry',
     *[f't22_replaced_writer[{k}]' for k in ('bind','observe','ingest','ack','recover','scan')])
 add('T24','phase_execution','t24_backup_paths[engine]','t24_backup_paths[daily]','t24_old_backup','t24_rotation_fences_original')
 
+add('T10','offline_completion','t10_scan_changes_before_publish','t10_known_order_omitted_in_both_passes')
+add('T10','toss_client','pagination_deduplicates_overlap_and_sends_account','pagination_cycle_rejected')
+add('T11','offline_completion',*[f't11_unknown_has_one_external_receipt[{sec}]' for sec in (599,600,601)])
+add('T11','execution_crash_concurrency','100_rounds_four_processes_no_duplicate_orders')
+add('T14','offline_completion','t14_chain_historical_cash')
+add('T26','offline_completion','t26_child_denies_external_resolution','t26_backup_failure_preserves_good_publication',
+    't26_failed_witness_write_never_sends','t26_native_child_network_isolation','t26_child_denies_protected_files_and_secrets')
+add('T26','security','exception_body_is_not_public','scanner_detects_without_printing_value')
 parser = argparse.ArgumentParser()
+parser.add_argument('--output',type=Path,default=ROOT/'docs/verification/test-matrix-results.json')
 parser.add_argument('--junit',type=Path,required=True)
-report = parser.parse_args().junit.read_bytes()
+args = parser.parse_args()
+report = args.junit.read_bytes()
 tree = ElementTree.fromstring(report)
 revision = identity()
 recorded = [p.get('value') for p in tree.findall(".//testsuite/properties/property[@name='source_revision']")]
@@ -95,4 +105,4 @@ for item in audit:
                  'run_result':f'{len(passed)} passed in report, listed nodes passed' if key in nodes else 'not run as specified',
                  'verified_scope':'targeted synthetic case only' if key in partial else 'none',
                  'remaining_constraint':external.get(key,'full independent oracle and manifest criteria not implemented')})
-(ROOT/'docs/verification/test-matrix-results.json').write_text(json.dumps(rows,ensure_ascii=False,indent=2)+'\n')
+args.output.write_text(json.dumps(rows,ensure_ascii=False,indent=2)+'\n')

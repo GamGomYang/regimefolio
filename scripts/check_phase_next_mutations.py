@@ -7,7 +7,7 @@ CASES = [
     ('sma-tie','signal_math.py','values[-1]*200 > sum(values)','values[-1]*200 >= sum(values)', B+'t02_regimes'),
     ('slope-tie','signal_math.py','if not len(near):','if True:', B+'t03_equal_paths'),
     ('confirmation-cut','live_core.py','utc(row.confirmed_at) >= nyse_calendar().session_open(execution)','False', B+'t04_confirmation_after_open'),
-    ('vintage-receipt','vintages.py','received_ns<=?','0<=?', B+'t05_vintage'),
+    ('vintage-receipt','vintages.py','FROM market_vintages WHERE received_ns<=?','FROM market_vintages WHERE 0<=?', B+'t05_vintage'),
     ('drift-fee','live_core.py','value *= 1 - turnover * cost','value *= 1 - turnover * cost if not any(shares.values()) else 1', B+'t06_drift'),
     ('mutable-parent','broker/ledger.py',"baseline=self._fixed_cut(conn,account,item['order_id'])","baseline=json.loads(parent[0])", C+'t13_fixed_cut'),
     ('daily-history','broker/execution.py','if submitted+gross>','if gross>', C+'t19_daily_history'),

@@ -5,6 +5,10 @@ import pytest
 
 @pytest.fixture(autouse=True)
 def no_external_network(monkeypatch):
+    import os
+    from pathlib import Path
+    child = str(Path(__file__).parent / "offline_child")
+    monkeypatch.setenv("PYTHONPATH", os.pathsep.join(filter(None,[child,os.environ.get("PYTHONPATH")])))
     original = socket.socket.connect
     def connect(sock, address):
         if isinstance(address, tuple) and address[0] not in {'127.0.0.1', '::1', 'localhost'}:

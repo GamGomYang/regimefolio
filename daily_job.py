@@ -9,7 +9,7 @@ import pandas as pd
 
 import fetch_data
 import live_core
-from safety import SafetyError
+from safety import AvailabilityError, SafetyError
 
 
 def refresh_market(conn, force=False):
@@ -60,14 +60,15 @@ def run(db_path=live_core.DEFAULT_DB, skip_fetch=False, now=None):
     except Exception as exc:
         conn.rollback()
         message = f"Job failed: {type(exc).__name__}; inspect data validation issues"
-        if isinstance(exc, SafetyError) and str(exc) in {
+        category = exc.code if isinstance(exc, AvailabilityError) else str(exc)
+        if isinstance(exc, SafetyError) and category in {
             "SOURCE_AVAILABILITY_REQUIRED", "SOURCE_AVAILABILITY_AMBIGUOUS",
             "SOURCE_AVAILABILITY_MISMATCH", "SHADOW_MARK_UNAVAILABLE",
         }:
             message = str(exc)
             conn.execute(
                 "INSERT INTO live_data_issues(detected_at,severity,category,message) VALUES(?,?,?,?)",
-                (pd.Timestamp.now(tz="UTC").isoformat(), "ERROR", message, message),
+                (pd.Timestamp.now(tz="UTC").isoformat(), "ERROR", category, message),
             )
         conn.execute(
             "UPDATE live_runs SET finished_at=?,status='FAILED',message=? WHERE run_id=?",

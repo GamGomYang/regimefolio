@@ -15,7 +15,7 @@ import vintages
 import pandas as pd
 
 import backtest as strategy
-from safety import SafetyError, decimal, utc
+from safety import AvailabilityError, SafetyError, decimal, utc
 
 
 ROOT = Path(__file__).parent
@@ -109,6 +109,10 @@ def initialize(conn):
     conn.execute("""CREATE TABLE IF NOT EXISTS signal_revisions (
         signal_date TEXT NOT NULL, input_hash TEXT NOT NULL, detected_at TEXT NOT NULL,
         PRIMARY KEY(signal_date,input_hash))""")
+    conn.execute("""CREATE TABLE IF NOT EXISTS signal_input_windows (
+        signal_date TEXT PRIMARY KEY, price_first_day TEXT NOT NULL, price_last_day TEXT NOT NULL,
+        price_sessions INTEGER NOT NULL, fred_current_day TEXT NOT NULL, fred_lag_day TEXT NOT NULL,
+        fred_current_digest TEXT NOT NULL, fred_lag_digest TEXT NOT NULL)""")
     nav_columns = {r[1] for r in conn.execute("PRAGMA table_info(live_daily_nav)")}
     if "valuation_status" not in nav_columns:
         conn.execute("ALTER TABLE live_daily_nav ADD COLUMN valuation_status TEXT NOT NULL DEFAULT 'UNVERIFIED'")
@@ -223,24 +227,58 @@ def freeze_signals(conn, code_version="live-v3", now=None, commit=True):
     raw_fred = pd.read_sql("SELECT date,value FROM fred_series WHERE series_id='T5YIE' AND date<=? ORDER BY date",
                            conn,params=(day,),parse_dates=['date']).set_index('date').value
     known = history[(history.kind=='fred') & (history.symbol=='T5YIE')].set_index('day').value
-    mismatch = not latest.equals(prices) or not raw_fred.equals(known)
+    # The final row uses forward-filled FRED at today and 60 trading sessions ago.
+    # Compare source observation dates as well as values, including across holidays.
+    targets = latest.index[[-1, -61]]
+    raw_offsets = raw_fred.index.get_indexer(targets, method="pad")
+    known_offsets = known.index.get_indexer(targets, method="pad")
+    issue = None
+    for target, raw_pos, known_pos in zip(targets, raw_offsets, known_offsets):
+        if (raw_pos < 0 or known_pos < 0 or raw_fred.index[raw_pos] != known.index[known_pos]
+                or raw_fred.iloc[raw_pos] != known.iloc[known_pos]):
+            issue = f"T5YIE for session {target.date()}, decision cutoff {now}"
+            break
+    if not latest.equals(prices):
+        aligned = prices.reindex_like(latest)
+        different = ~(latest.eq(aligned) | (latest.isna() & aligned.isna()))
+        missing = different.stack()
+        affected = missing[missing].index
+        label = f"{affected[0][1]} on {affected[0][0].date()}" if len(affected) else "price history index"
+        issue = f"{label}, decision cutoff {now}"
     # Detect later revisions of older snapshots without generating historical orders.
     previous = dict(conn.execute("SELECT signal_date,input_hash FROM signal_provenance WHERE signal_date<=?",(day,)))
-    if mismatch:
+    if issue:
         if day not in previous:
-            raise SafetyError('SOURCE_AVAILABILITY_MISMATCH')
+            raise AvailabilityError('SOURCE_AVAILABILITY_MISMATCH', issue)
         digest = hashlib.sha256((latest.to_json()+raw_fred.to_json()).encode()).hexdigest()
         conn.execute("INSERT OR IGNORE INTO signal_revisions VALUES(?,?,?)",(day,digest,now))
         if commit:
             conn.commit()
         return 0
-    digestor = hashlib.sha256(code_version.encode())
-    for observed, group in history.groupby('day',sort=True):
-        digestor.update(''.join(group.digest).encode())
+    # Legacy snapshots used every eligible row. Keep their original hash scheme;
+    # newer snapshots bind the entire price prefix and just the two macro editions.
+    scoped = {r[0] for r in conn.execute("SELECT signal_date FROM signal_input_windows")}
+    legacy_hash = hashlib.sha256(code_version.encode())
+    price_hash = hashlib.sha256(code_version.encode())
+    fred_editions = history[(history.kind == 'fred') & (history.symbol == 'T5YIE')].set_index('day')
+    fred_at_session = fred_editions.digest.reindex(prices.index, method="ffill")
+    fred_at_lag = fred_at_session.shift(60)
+    for observed, group in history.groupby('day', sort=True):
+        legacy_hash.update(''.join(group.digest).encode())
+        price_hash.update(''.join(group.loc[group.kind == 'adjusted_close', 'digest']).encode())
         key = observed.strftime('%Y-%m-%d')
-        if key in previous and previous[key]!=digestor.hexdigest():
-            conn.execute("INSERT OR IGNORE INTO signal_revisions VALUES(?,?,?)",(key,digestor.hexdigest(),now))
-    digest = digestor.hexdigest()
+        if key != day and key not in previous:
+            continue
+        if key in previous and key not in scoped:
+            digest = legacy_hash.hexdigest()
+        else:
+            decision_hash = price_hash.copy()
+            for series in (fred_at_session, fred_at_lag):
+                item = series.get(observed)
+                decision_hash.update(item.encode() if pd.notna(item) else b'missing')
+            digest = decision_hash.hexdigest()
+        if key in previous and previous[key] != digest:
+            conn.execute("INSERT OR IGNORE INTO signal_revisions VALUES(?,?,?)",(key,digest,now))
     details = signal_details(prices,t5yie)
     for date,row in details.loc[date:].iterrows():
         month_end = is_month_end_session(date)
@@ -258,6 +296,11 @@ def freeze_signals(conn, code_version="live-v3", now=None, commit=True):
              prices.index.max().strftime("%Y-%m-%d"), code_version),
         )
         if cursor.rowcount:
+            current_day, lag_day = known.index[known_offsets]
+            conn.execute("INSERT INTO signal_input_windows VALUES(?,?,?,?,?,?,?,?)",
+                         (day, str(prices.index[0].date()), day, len(prices),
+                          str(current_day.date()), str(lag_day.date()),
+                          fred_editions.at[current_day, 'digest'], fred_editions.at[lag_day, 'digest']))
             conn.execute("INSERT INTO signal_provenance VALUES(?,?,?,?,?)",
                          (date.strftime("%Y-%m-%d"), digest, known.index[-1].strftime("%Y-%m-%d"), now, code_version))
         inserted += cursor.rowcount

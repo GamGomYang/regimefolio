@@ -1,0 +1,538 @@
+[
+  {
+    "test_id": "T01",
+    "invariant_id": [
+      "INV-11"
+    ],
+    "status": "BLOCKED",
+    "test_nodes": [
+      "tests/test_execution_crash_concurrency.py::test_100_rounds_four_processes_no_duplicate_orders"
+    ],
+    "junit_sha256": "fb395b68c21fe19541fbdc04dbff6050fbe31dcda4625494a0eac16bc624f6c0",
+    "source_revision": "5159d6d4864c8a64f2c34b15f902be9c0902cf44-3387c3a5537b63dd2c5b9e095c223937708b038c20e707ecfce843986277723d",
+    "run_result": "426 passed in report, listed nodes passed",
+    "verified_scope": "targeted synthetic case only",
+    "remaining_constraint": "full independent oracle and manifest criteria not implemented"
+  },
+  {
+    "test_id": "T02",
+    "invariant_id": [
+      "INV-11"
+    ],
+    "status": "BLOCKED",
+    "test_nodes": [
+      "tests/test_phase_strategy.py::test_t02_inputs",
+      "tests/test_phase_strategy.py::test_t02_regimes"
+    ],
+    "junit_sha256": "fb395b68c21fe19541fbdc04dbff6050fbe31dcda4625494a0eac16bc624f6c0",
+    "source_revision": "5159d6d4864c8a64f2c34b15f902be9c0902cf44-3387c3a5537b63dd2c5b9e095c223937708b038c20e707ecfce843986277723d",
+    "run_result": "426 passed in report, listed nodes passed",
+    "verified_scope": "targeted synthetic case only",
+    "remaining_constraint": "full independent oracle and manifest criteria not implemented"
+  },
+  {
+    "test_id": "T03",
+    "invariant_id": [
+      "INV-11"
+    ],
+    "status": "BLOCKED",
+    "test_nodes": [
+      "tests/test_phase_strategy.py::test_t03_equal_paths",
+      "tests/test_phase_strategy.py::test_t03_scale_prefix_momentum"
+    ],
+    "junit_sha256": "fb395b68c21fe19541fbdc04dbff6050fbe31dcda4625494a0eac16bc624f6c0",
+    "source_revision": "5159d6d4864c8a64f2c34b15f902be9c0902cf44-3387c3a5537b63dd2c5b9e095c223937708b038c20e707ecfce843986277723d",
+    "run_result": "426 passed in report, listed nodes passed",
+    "verified_scope": "targeted synthetic case only",
+    "remaining_constraint": "full independent oracle and manifest criteria not implemented"
+  },
+  {
+    "test_id": "T04",
+    "invariant_id": [
+      "INV-07",
+      "INV-11"
+    ],
+    "status": "BLOCKED",
+    "test_nodes": [
+      "tests/test_phase_strategy.py::test_t04_calendar",
+      "tests/test_phase_strategy.py::test_t04_late",
+      "tests/test_phase_strategy.py::test_t04_confirmation_after_open"
+    ],
+    "junit_sha256": "fb395b68c21fe19541fbdc04dbff6050fbe31dcda4625494a0eac16bc624f6c0",
+    "source_revision": "5159d6d4864c8a64f2c34b15f902be9c0902cf44-3387c3a5537b63dd2c5b9e095c223937708b038c20e707ecfce843986277723d",
+    "run_result": "426 passed in report, listed nodes passed",
+    "verified_scope": "targeted synthetic case only",
+    "remaining_constraint": "full independent oracle and manifest criteria not implemented"
+  },
+  {
+    "test_id": "T05",
+    "invariant_id": [
+      "INV-11"
+    ],
+    "status": "BLOCKED",
+    "test_nodes": [
+      "tests/test_phase_strategy.py::test_t05_vintage",
+      "tests/test_phase_strategy.py::test_t05_no_time"
+    ],
+    "junit_sha256": "fb395b68c21fe19541fbdc04dbff6050fbe31dcda4625494a0eac16bc624f6c0",
+    "source_revision": "5159d6d4864c8a64f2c34b15f902be9c0902cf44-3387c3a5537b63dd2c5b9e095c223937708b038c20e707ecfce843986277723d",
+    "run_result": "426 passed in report, listed nodes passed",
+    "verified_scope": "targeted synthetic case only",
+    "remaining_constraint": "full independent oracle and manifest criteria not implemented"
+  },
+  {
+    "test_id": "T06",
+    "invariant_id": [
+      "INV-05",
+      "INV-12"
+    ],
+    "status": "BLOCKED",
+    "test_nodes": [
+      "tests/test_phase_strategy.py::test_t06_drift"
+    ],
+    "junit_sha256": "fb395b68c21fe19541fbdc04dbff6050fbe31dcda4625494a0eac16bc624f6c0",
+    "source_revision": "5159d6d4864c8a64f2c34b15f902be9c0902cf44-3387c3a5537b63dd2c5b9e095c223937708b038c20e707ecfce843986277723d",
+    "run_result": "426 passed in report, listed nodes passed",
+    "verified_scope": "targeted synthetic case only",
+    "remaining_constraint": "full independent oracle and manifest criteria not implemented"
+  },
+  {
+    "test_id": "T07",
+    "invariant_id": [
+      "INV-11",
+      "INV-12"
+    ],
+    "status": "BLOCKED",
+    "test_nodes": [
+      "tests/test_target_guard.py::test_exact_target_and_excess_or_reverse",
+      "tests/test_target_guard.py::test_quantity_cap_independent_of_cash_limit",
+      "tests/test_verification_p0.py::test_t07_missing_valuation[CREATE]",
+      "tests/test_verification_p0.py::test_t07_missing_valuation[MODIFY]"
+    ],
+    "junit_sha256": "fb395b68c21fe19541fbdc04dbff6050fbe31dcda4625494a0eac16bc624f6c0",
+    "source_revision": "5159d6d4864c8a64f2c34b15f902be9c0902cf44-3387c3a5537b63dd2c5b9e095c223937708b038c20e707ecfce843986277723d",
+    "run_result": "426 passed in report, listed nodes passed",
+    "verified_scope": "targeted synthetic case only",
+    "remaining_constraint": "full independent oracle and manifest criteria not implemented"
+  },
+  {
+    "test_id": "T08",
+    "invariant_id": [
+      "INV-07",
+      "INV-08"
+    ],
+    "status": "BLOCKED",
+    "test_nodes": [],
+    "junit_sha256": "fb395b68c21fe19541fbdc04dbff6050fbe31dcda4625494a0eac16bc624f6c0",
+    "source_revision": "5159d6d4864c8a64f2c34b15f902be9c0902cf44-3387c3a5537b63dd2c5b9e095c223937708b038c20e707ecfce843986277723d",
+    "run_result": "not run as specified",
+    "verified_scope": "none",
+    "remaining_constraint": "Token issuer contract unverified"
+  },
+  {
+    "test_id": "T09",
+    "invariant_id": [
+      "INV-07",
+      "INV-12"
+    ],
+    "status": "BLOCKED",
+    "test_nodes": [
+      "tests/test_verification_p0.py::test_t09_missing_observation_time_is_rejected",
+      "tests/test_toss_client.py::test_quote_field_rejection[change0]",
+      "tests/test_toss_client.py::test_quote_field_rejection[change1]",
+      "tests/test_toss_client.py::test_quote_field_rejection[change2]"
+    ],
+    "junit_sha256": "fb395b68c21fe19541fbdc04dbff6050fbe31dcda4625494a0eac16bc624f6c0",
+    "source_revision": "5159d6d4864c8a64f2c34b15f902be9c0902cf44-3387c3a5537b63dd2c5b9e095c223937708b038c20e707ecfce843986277723d",
+    "run_result": "426 passed in report, listed nodes passed",
+    "verified_scope": "targeted synthetic case only",
+    "remaining_constraint": "full independent oracle and manifest criteria not implemented"
+  },
+  {
+    "test_id": "T10",
+    "invariant_id": [
+      "INV-05",
+      "INV-08"
+    ],
+    "status": "BLOCKED",
+    "test_nodes": [
+      "tests/test_offline_completion.py::test_t10_scan_changes_before_publish",
+      "tests/test_offline_completion.py::test_t10_known_order_omitted_in_both_passes",
+      "tests/test_toss_client.py::test_pagination_deduplicates_overlap_and_sends_account",
+      "tests/test_toss_client.py::test_pagination_cycle_rejected"
+    ],
+    "junit_sha256": "fb395b68c21fe19541fbdc04dbff6050fbe31dcda4625494a0eac16bc624f6c0",
+    "source_revision": "5159d6d4864c8a64f2c34b15f902be9c0902cf44-3387c3a5537b63dd2c5b9e095c223937708b038c20e707ecfce843986277723d",
+    "run_result": "426 passed in report, listed nodes passed",
+    "verified_scope": "targeted synthetic case only",
+    "remaining_constraint": "full independent oracle and manifest criteria not implemented"
+  },
+  {
+    "test_id": "T11",
+    "invariant_id": [
+      "INV-01",
+      "INV-10"
+    ],
+    "status": "BLOCKED",
+    "test_nodes": [
+      "tests/test_offline_completion.py::test_t11_unknown_has_one_external_receipt[599]",
+      "tests/test_offline_completion.py::test_t11_unknown_has_one_external_receipt[600]",
+      "tests/test_offline_completion.py::test_t11_unknown_has_one_external_receipt[601]",
+      "tests/test_execution_crash_concurrency.py::test_100_rounds_four_processes_no_duplicate_orders"
+    ],
+    "junit_sha256": "fb395b68c21fe19541fbdc04dbff6050fbe31dcda4625494a0eac16bc624f6c0",
+    "source_revision": "5159d6d4864c8a64f2c34b15f902be9c0902cf44-3387c3a5537b63dd2c5b9e095c223937708b038c20e707ecfce843986277723d",
+    "run_result": "426 passed in report, listed nodes passed",
+    "verified_scope": "targeted synthetic case only",
+    "remaining_constraint": "full independent oracle and manifest criteria not implemented"
+  },
+  {
+    "test_id": "T12",
+    "invariant_id": [
+      "INV-04",
+      "INV-08"
+    ],
+    "status": "BLOCKED",
+    "test_nodes": [],
+    "junit_sha256": "fb395b68c21fe19541fbdc04dbff6050fbe31dcda4625494a0eac16bc624f6c0",
+    "source_revision": "5159d6d4864c8a64f2c34b15f902be9c0902cf44-3387c3a5537b63dd2c5b9e095c223937708b038c20e707ecfce843986277723d",
+    "run_result": "not run as specified",
+    "verified_scope": "none",
+    "remaining_constraint": "AsyncAPI 1.2.3 historical evidence only, gap recovery unverified"
+  },
+  {
+    "test_id": "T13",
+    "invariant_id": [
+      "INV-02",
+      "INV-03",
+      "INV-04"
+    ],
+    "status": "BLOCKED",
+    "test_nodes": [
+      "tests/test_verification_p0.py::test_t13_old_rest_digest_after_progress_blocks",
+      "tests/test_reference_model.py::test_seeded_cumulative_book_vs_independent_fraction_model",
+      "tests/test_reference_model.py::test_amount_regression_with_progress",
+      "tests/test_reference_model.py::test_replayed_fee_requires_dispute",
+      "tests/test_reference_model.py::test_independent_two_orders_settlement_fx",
+      "tests/test_phase_execution.py::test_t13_plain_text_correction_is_not_authority",
+      "tests/test_phase_execution.py::test_t13_fixed_cut",
+      "tests/test_phase_execution.py::test_t13_transitions[path0]",
+      "tests/test_phase_execution.py::test_t13_transitions[path1]",
+      "tests/test_phase_execution.py::test_t13_transitions[path2]",
+      "tests/test_phase_execution.py::test_t13_transitions[path3]",
+      "tests/test_phase_execution.py::test_t13_transitions[path4]"
+    ],
+    "junit_sha256": "fb395b68c21fe19541fbdc04dbff6050fbe31dcda4625494a0eac16bc624f6c0",
+    "source_revision": "5159d6d4864c8a64f2c34b15f902be9c0902cf44-3387c3a5537b63dd2c5b9e095c223937708b038c20e707ecfce843986277723d",
+    "run_result": "426 passed in report, listed nodes passed",
+    "verified_scope": "targeted synthetic case only",
+    "remaining_constraint": "full independent oracle and manifest criteria not implemented"
+  },
+  {
+    "test_id": "T14",
+    "invariant_id": [
+      "INV-03",
+      "INV-04",
+      "INV-05"
+    ],
+    "status": "BLOCKED",
+    "test_nodes": [
+      "tests/test_offline_completion.py::test_t14_chain_historical_cash"
+    ],
+    "junit_sha256": "fb395b68c21fe19541fbdc04dbff6050fbe31dcda4625494a0eac16bc624f6c0",
+    "source_revision": "5159d6d4864c8a64f2c34b15f902be9c0902cf44-3387c3a5537b63dd2c5b9e095c223937708b038c20e707ecfce843986277723d",
+    "run_result": "426 passed in report, listed nodes passed",
+    "verified_scope": "targeted synthetic case only",
+    "remaining_constraint": "full independent oracle and manifest criteria not implemented"
+  },
+  {
+    "test_id": "T15",
+    "invariant_id": [
+      "INV-05",
+      "INV-06",
+      "INV-07"
+    ],
+    "status": "BLOCKED",
+    "test_nodes": [],
+    "junit_sha256": "fb395b68c21fe19541fbdc04dbff6050fbe31dcda4625494a0eac16bc624f6c0",
+    "source_revision": "5159d6d4864c8a64f2c34b15f902be9c0902cf44-3387c3a5537b63dd2c5b9e095c223937708b038c20e707ecfce843986277723d",
+    "run_result": "not run as specified",
+    "verified_scope": "none",
+    "remaining_constraint": "independent currency balances unavailable"
+  },
+  {
+    "test_id": "T16",
+    "invariant_id": [
+      "INV-05",
+      "INV-06"
+    ],
+    "status": "BLOCKED",
+    "test_nodes": [
+      "tests/test_verification_transactions.py::test_t16_short_page_with_next_cursor_and_cash_direction"
+    ],
+    "junit_sha256": "fb395b68c21fe19541fbdc04dbff6050fbe31dcda4625494a0eac16bc624f6c0",
+    "source_revision": "5159d6d4864c8a64f2c34b15f902be9c0902cf44-3387c3a5537b63dd2c5b9e095c223937708b038c20e707ecfce843986277723d",
+    "run_result": "426 passed in report, listed nodes passed",
+    "verified_scope": "targeted synthetic case only",
+    "remaining_constraint": "stable transaction ID and independent balance unavailable"
+  },
+  {
+    "test_id": "T17",
+    "invariant_id": [
+      "INV-05",
+      "INV-12"
+    ],
+    "status": "BLOCKED",
+    "test_nodes": [
+      "tests/test_target_guard.py::test_exact_floor_and_tick",
+      "tests/test_target_guard.py::test_reserved_limit_and_unsettled",
+      "tests/test_target_guard.py::test_reverse_with_sellable"
+    ],
+    "junit_sha256": "fb395b68c21fe19541fbdc04dbff6050fbe31dcda4625494a0eac16bc624f6c0",
+    "source_revision": "5159d6d4864c8a64f2c34b15f902be9c0902cf44-3387c3a5537b63dd2c5b9e095c223937708b038c20e707ecfce843986277723d",
+    "run_result": "426 passed in report, listed nodes passed",
+    "verified_scope": "targeted synthetic case only",
+    "remaining_constraint": "full independent oracle and manifest criteria not implemented"
+  },
+  {
+    "test_id": "T18",
+    "invariant_id": [
+      "INV-07",
+      "INV-08",
+      "INV-09"
+    ],
+    "status": "BLOCKED",
+    "test_nodes": [
+      "tests/test_verification_p0.py::test_t18_halt_before_dispatch_sends_nothing",
+      "tests/test_verification_p0.py::test_t18_dispatch_right_cannot_be_consumed_twice",
+      "tests/test_verification_p0.py::test_t18_old_plan_after_rescan",
+      "tests/test_verification_p0.py::test_t18_revised_plan"
+    ],
+    "junit_sha256": "fb395b68c21fe19541fbdc04dbff6050fbe31dcda4625494a0eac16bc624f6c0",
+    "source_revision": "5159d6d4864c8a64f2c34b15f902be9c0902cf44-3387c3a5537b63dd2c5b9e095c223937708b038c20e707ecfce843986277723d",
+    "run_result": "426 passed in report, listed nodes passed",
+    "verified_scope": "targeted synthetic case only",
+    "remaining_constraint": "full independent oracle and manifest criteria not implemented"
+  },
+  {
+    "test_id": "T19",
+    "invariant_id": [
+      "INV-07",
+      "INV-08",
+      "INV-11"
+    ],
+    "status": "BLOCKED",
+    "test_nodes": [
+      "tests/test_verification_p0.py::test_t19_changed_epoch_aborts",
+      "tests/test_phase_execution.py::test_t19_daily_history",
+      "tests/test_phase_execution.py::test_t19_partial_limit",
+      "tests/test_phase_execution.py::test_t19_late_fill"
+    ],
+    "junit_sha256": "fb395b68c21fe19541fbdc04dbff6050fbe31dcda4625494a0eac16bc624f6c0",
+    "source_revision": "5159d6d4864c8a64f2c34b15f902be9c0902cf44-3387c3a5537b63dd2c5b9e095c223937708b038c20e707ecfce843986277723d",
+    "run_result": "426 passed in report, listed nodes passed",
+    "verified_scope": "targeted synthetic case only",
+    "remaining_constraint": "full independent oracle and manifest criteria not implemented"
+  },
+  {
+    "test_id": "T20",
+    "invariant_id": [
+      "INV-04",
+      "INV-08",
+      "INV-10"
+    ],
+    "status": "BLOCKED",
+    "test_nodes": [
+      "tests/test_verification_p0.py::test_t20_abort_cancel_is_not_unknown"
+    ],
+    "junit_sha256": "fb395b68c21fe19541fbdc04dbff6050fbe31dcda4625494a0eac16bc624f6c0",
+    "source_revision": "5159d6d4864c8a64f2c34b15f902be9c0902cf44-3387c3a5537b63dd2c5b9e095c223937708b038c20e707ecfce843986277723d",
+    "run_result": "426 passed in report, listed nodes passed",
+    "verified_scope": "targeted synthetic case only",
+    "remaining_constraint": "full independent oracle and manifest criteria not implemented"
+  },
+  {
+    "test_id": "T21",
+    "invariant_id": [
+      "INV-01",
+      "INV-10",
+      "INV-11"
+    ],
+    "status": "BLOCKED",
+    "test_nodes": [
+      "tests/test_verification_p0.py::test_t21_foreign_operation_rejected_before_broker_query",
+      "tests/test_verification_p0.py::test_t21_local_receipt_without_external_verifier_stays_unknown",
+      "tests/test_verification_p0.py::test_t21_unauthenticated_mode_cannot_recover"
+    ],
+    "junit_sha256": "fb395b68c21fe19541fbdc04dbff6050fbe31dcda4625494a0eac16bc624f6c0",
+    "source_revision": "5159d6d4864c8a64f2c34b15f902be9c0902cf44-3387c3a5537b63dd2c5b9e095c223937708b038c20e707ecfce843986277723d",
+    "run_result": "426 passed in report, listed nodes passed",
+    "verified_scope": "targeted synthetic case only",
+    "remaining_constraint": "production receipt authentication unavailable"
+  },
+  {
+    "test_id": "T22",
+    "invariant_id": [
+      "INV-08",
+      "INV-09"
+    ],
+    "status": "BLOCKED",
+    "test_nodes": [
+      "tests/test_verification_p0.py::test_t22_old_stream_owner_cannot_change_ledger",
+      "tests/test_verification_p0.py::test_t22_expiry_at_commit_rolls_back",
+      "tests/test_verification_p0.py::test_t22_admin_during_stream_rejected",
+      "tests/test_verification_p0.py::test_t22_expired_without_successor",
+      "tests/test_phase_execution.py::test_t22_unprivileged_admin",
+      "tests/test_phase_execution.py::test_t22_admin_expiry",
+      "tests/test_phase_execution.py::test_t22_replaced_writer[bind]",
+      "tests/test_phase_execution.py::test_t22_replaced_writer[observe]",
+      "tests/test_phase_execution.py::test_t22_replaced_writer[ingest]",
+      "tests/test_phase_execution.py::test_t22_replaced_writer[ack]",
+      "tests/test_phase_execution.py::test_t22_replaced_writer[recover]",
+      "tests/test_phase_execution.py::test_t22_replaced_writer[scan]"
+    ],
+    "junit_sha256": "fb395b68c21fe19541fbdc04dbff6050fbe31dcda4625494a0eac16bc624f6c0",
+    "source_revision": "5159d6d4864c8a64f2c34b15f902be9c0902cf44-3387c3a5537b63dd2c5b9e095c223937708b038c20e707ecfce843986277723d",
+    "run_result": "426 passed in report, listed nodes passed",
+    "verified_scope": "targeted synthetic case only",
+    "remaining_constraint": "full independent oracle and manifest criteria not implemented"
+  },
+  {
+    "test_id": "T23",
+    "invariant_id": [
+      "INV-01",
+      "INV-09",
+      "INV-10"
+    ],
+    "status": "BLOCKED",
+    "test_nodes": [
+      "tests/test_execution_crash_concurrency.py::test_restart_at_durable_boundaries[before_dispatch]",
+      "tests/test_execution_crash_concurrency.py::test_restart_at_durable_boundaries[before_send]",
+      "tests/test_execution_crash_concurrency.py::test_restart_at_durable_boundaries[after_remote]",
+      "tests/test_execution_crash_concurrency.py::test_restart_at_durable_boundaries[after_ack]"
+    ],
+    "junit_sha256": "fb395b68c21fe19541fbdc04dbff6050fbe31dcda4625494a0eac16bc624f6c0",
+    "source_revision": "5159d6d4864c8a64f2c34b15f902be9c0902cf44-3387c3a5537b63dd2c5b9e095c223937708b038c20e707ecfce843986277723d",
+    "run_result": "426 passed in report, listed nodes passed",
+    "verified_scope": "targeted synthetic case only",
+    "remaining_constraint": "full independent oracle and manifest criteria not implemented"
+  },
+  {
+    "test_id": "T24",
+    "invariant_id": [
+      "INV-05",
+      "INV-08",
+      "INV-09"
+    ],
+    "status": "BLOCKED",
+    "test_nodes": [
+      "tests/test_phase_execution.py::test_t24_backup_paths[engine]",
+      "tests/test_phase_execution.py::test_t24_backup_paths[daily]",
+      "tests/test_phase_execution.py::test_t24_old_backup",
+      "tests/test_phase_execution.py::test_t24_rotation_fences_original"
+    ],
+    "junit_sha256": "fb395b68c21fe19541fbdc04dbff6050fbe31dcda4625494a0eac16bc624f6c0",
+    "source_revision": "5159d6d4864c8a64f2c34b15f902be9c0902cf44-3387c3a5537b63dd2c5b9e095c223937708b038c20e707ecfce843986277723d",
+    "run_result": "426 passed in report, listed nodes passed",
+    "verified_scope": "targeted synthetic case only",
+    "remaining_constraint": "full independent oracle and manifest criteria not implemented"
+  },
+  {
+    "test_id": "T25",
+    "invariant_id": [
+      "INV-05",
+      "INV-07",
+      "INV-08"
+    ],
+    "status": "BLOCKED",
+    "test_nodes": [
+      "tests/test_verification_p0.py::test_t25_failed_power_scan_invalidates_previous_snapshot",
+      "tests/test_verification_p0.py::test_t25_superseded_scan",
+      "tests/test_verification_p0.py::test_t25_fill_before_publish",
+      "tests/test_verification_p0.py::test_t25_watermark_change"
+    ],
+    "junit_sha256": "fb395b68c21fe19541fbdc04dbff6050fbe31dcda4625494a0eac16bc624f6c0",
+    "source_revision": "5159d6d4864c8a64f2c34b15f902be9c0902cf44-3387c3a5537b63dd2c5b9e095c223937708b038c20e707ecfce843986277723d",
+    "run_result": "426 passed in report, listed nodes passed",
+    "verified_scope": "targeted synthetic case only",
+    "remaining_constraint": "full independent oracle and manifest criteria not implemented"
+  },
+  {
+    "test_id": "T26",
+    "invariant_id": [
+      "INV-08",
+      "INV-09",
+      "INV-11"
+    ],
+    "status": "BLOCKED",
+    "test_nodes": [
+      "tests/test_offline_completion.py::test_t26_child_denies_external_resolution",
+      "tests/test_offline_completion.py::test_t26_backup_failure_preserves_good_publication",
+      "tests/test_offline_completion.py::test_t26_failed_witness_write_never_sends",
+      "tests/test_offline_completion.py::test_t26_native_child_network_isolation",
+      "tests/test_offline_completion.py::test_t26_child_denies_protected_files_and_secrets",
+      "tests/test_security.py::test_exception_body_is_not_public",
+      "tests/test_security.py::test_scanner_detects_without_printing_value"
+    ],
+    "junit_sha256": "fb395b68c21fe19541fbdc04dbff6050fbe31dcda4625494a0eac16bc624f6c0",
+    "source_revision": "5159d6d4864c8a64f2c34b15f902be9c0902cf44-3387c3a5537b63dd2c5b9e095c223937708b038c20e707ecfce843986277723d",
+    "run_result": "426 passed in report, listed nodes passed",
+    "verified_scope": "targeted synthetic case only",
+    "remaining_constraint": "full independent oracle and manifest criteria not implemented"
+  },
+  {
+    "test_id": "T27",
+    "invariant_id": [
+      "INV-05",
+      "INV-06",
+      "INV-07"
+    ],
+    "status": "BLOCKED",
+    "test_nodes": [],
+    "junit_sha256": "fb395b68c21fe19541fbdc04dbff6050fbe31dcda4625494a0eac16bc624f6c0",
+    "source_revision": "5159d6d4864c8a64f2c34b15f902be9c0902cf44-3387c3a5537b63dd2c5b9e095c223937708b038c20e707ecfce843986277723d",
+    "run_result": "not run as specified",
+    "verified_scope": "none",
+    "remaining_constraint": "separate approval and real independent statement required"
+  },
+  {
+    "test_id": "T28",
+    "invariant_id": [
+      "INV-05",
+      "INV-07",
+      "INV-11",
+      "INV-12"
+    ],
+    "status": "BLOCKED",
+    "test_nodes": [],
+    "junit_sha256": "fb395b68c21fe19541fbdc04dbff6050fbe31dcda4625494a0eac16bc624f6c0",
+    "source_revision": "5159d6d4864c8a64f2c34b15f902be9c0902cf44-3387c3a5537b63dd2c5b9e095c223937708b038c20e707ecfce843986277723d",
+    "run_result": "not run as specified",
+    "verified_scope": "none",
+    "remaining_constraint": "approved observations and G7 required"
+  },
+  {
+    "test_id": "T29",
+    "invariant_id": [
+      "INV-01",
+      "INV-02",
+      "INV-03",
+      "INV-04",
+      "INV-05",
+      "INV-06",
+      "INV-07",
+      "INV-08",
+      "INV-09",
+      "INV-10",
+      "INV-11",
+      "INV-12"
+    ],
+    "status": "BLOCKED",
+    "test_nodes": [],
+    "junit_sha256": "fb395b68c21fe19541fbdc04dbff6050fbe31dcda4625494a0eac16bc624f6c0",
+    "source_revision": "5159d6d4864c8a64f2c34b15f902be9c0902cf44-3387c3a5537b63dd2c5b9e095c223937708b038c20e707ecfce843986277723d",
+    "run_result": "not run as specified",
+    "verified_scope": "none",
+    "remaining_constraint": "written approval and G8 required"
+  }
+]

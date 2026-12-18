@@ -479,6 +479,11 @@ class TradingService:
         ids = [r['orderId'] for r in closed+opened]
         if len(ids) != len(set(ids)):
             raise SafetyError('INCONSISTENT_ORDER_SCAN')
+        with self.ledger.transaction() as conn:
+            known_ids = {row[0] for row in conn.execute(
+                "SELECT order_id FROM ledger_orders WHERE account=?", (self.account,))}
+        if not known_ids.issubset(ids):
+            raise SafetyError('INCOMPLETE_ORDER_SCAN')
         for row in closed+opened:self.ingest(row)
         # Finish operations by querying linked IDs, including rejected cancel/replace records.
         with self.ledger.transaction() as conn:
@@ -490,6 +495,11 @@ class TradingService:
         actual={r['currency']+':'+r['symbol']:r['quantity'] for r in holdings}
         if len(actual)!=len(holdings):raise SafetyError('DUPLICATE_HOLDINGS')
         power=self.client.buying_power('USD');sellable={t:str(self.client.sellable(t)) for t in live_core.TRADE_TICKERS}
+        # The API has no common cut token. Reject any observable change before publication.
+        for status, before in (('OPEN', opened), ('CLOSED', closed)):
+            after = self.client.orders(status)
+            if sorted(map(canonical, before)) != sorted(map(canonical, after)):
+                raise SafetyError('INCONSISTENT_ORDER_SCAN')
         fresh(started,self.ledger.now(),30)
         reservations = [dict(id=r['orderId'],symbol=r['symbol'],side=r['side'],limit=r['price'],
                              remaining=str(decimal(r['quantity'])-amounts(r)[0])) for r in opened]
