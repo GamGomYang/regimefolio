@@ -41,8 +41,10 @@ CREATE TABLE forward_nav(day TEXT PRIMARY KEY, recorded TEXT NOT NULL, equity RE
 """
 
 
-def archive(path, *, create=False):
+def archive(path, *, create=False, readonly=False):
     path = Path(path)
+    if create and readonly:
+        raise ValueError("READONLY_ARCHIVE_CREATE")
     if path.is_symlink():
         raise ValueError("OBSERVATION_ARCHIVE_REQUIRED")
     new = False
@@ -54,7 +56,7 @@ def archive(path, *, create=False):
         else:
             os.close(fd)
             new = True
-    conn = sqlite3.connect(path.resolve().as_uri() + "?mode=rw", uri=True, timeout=30)
+    conn = sqlite3.connect(path.resolve().as_uri() + ("?mode=ro" if readonly else "?mode=rw"), uri=True, timeout=30)
     conn.row_factory = sqlite3.Row
     if new:
         conn.executescript(f"BEGIN; PRAGMA application_id={APP_ID};" + SCHEMA + "COMMIT;")
@@ -156,7 +158,7 @@ def collect(conn, source, symbol="SPY", version=None):
     if symbol not in TICKERS:
         raise ValueError("UNSUPPORTED_SYMBOL")
     urls = {"fred-page":"https://fred.stlouisfed.org/series/T5YIE", "fred":"https://fred.stlouisfed.org/graph/fredgraph.csv?id=T5YIE",
-            "yahoo":f"https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?range=2y&interval=1d",
+            "yahoo":f"https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?range=2y&interval=1d&events=div%2Csplits%2CcapitalGains",
             "sharadar":f"https://api.sharadar.com/v1.0/data/funds?api_key=test-api-key&ticker={symbol}&format=csv&fields=ticker,date,closeadj,lastupdated"}
     if source == "mirror":
         if not re.fullmatch("[0-9a-f]{40}", version or ""):
@@ -179,7 +181,7 @@ def as_of(conn, source, cutoff):
         SELECT id, row_number() OVER (PARTITION BY batch ORDER BY received_at DESC,id DESC) AS pos FROM receipt
         WHERE source=? AND available_at<=?
     ), ranked AS (
-        SELECT e.*,r.available_at,r.received_at,r.request_started_at,r.raw_payload_sha256,
+        SELECT e.*,r.id AS receipt_id,r.available_at,r.received_at,r.request_started_at,r.raw_payload_sha256,
         row_number() OVER (PARTITION BY symbol,observation_date ORDER BY r.received_at DESC,r.id DESC) AS n
         FROM latest l JOIN receipt r ON r.id=l.id JOIN member m ON m.batch=r.batch
         JOIN edition e ON e.id=m.edition AND e.source=r.source WHERE l.pos=1)

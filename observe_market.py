@@ -7,6 +7,7 @@ from pathlib import Path
 
 from market_evidence import archive, collect, verify
 from forward_shadow import advance
+from forward_replay import replay
 from fetch_data import TICKERS
 from live_core import nyse_calendar
 from safety import utc
@@ -14,19 +15,22 @@ from safety import utc
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("action", choices=["collect","verify","compare","report","forward"])
+    parser.add_argument("action", choices=["collect","verify","compare","report","forward","replay"])
     parser.add_argument("--db", type=Path, required=True)
     parser.add_argument("--source", choices=["yahoo","fred","fred-page","sharadar","mirror"], default="yahoo")
     parser.add_argument("--symbol", choices=TICKERS)
     parser.add_argument("--version")
     parser.add_argument("--day", type=date.fromisoformat)
     args = parser.parse_args()
-    with closing(archive(args.db,create=args.action=="collect")) as conn:
+    with closing(archive(args.db,create=args.action=="collect",readonly=args.action=="replay")) as conn:
         if args.action == "collect":
             symbols = TICKERS if args.source == "yahoo" and not args.symbol else [args.symbol or "SPY"]
             result = [collect(conn,args.source,s,args.version) for s in symbols]
         elif args.action == "forward":
             result = advance(conn,args.source)
+        elif args.action == "replay":
+            conn.execute("BEGIN")
+            result = replay(conn)
         elif args.action == "verify":
             result = verify(conn)
         elif args.action == "compare":
