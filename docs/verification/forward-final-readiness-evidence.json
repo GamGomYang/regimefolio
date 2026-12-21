@@ -1,0 +1,103 @@
+{
+  "baseline": {
+    "path": "results/571918b-baseline.xml",
+    "passed": 453,
+    "sha256": "88b92b33ffe9092a4c2aeb303358dd1c0b5c1d800d7884040033b5b4fe8d2e09",
+    "revision": "571918b7f72325c6f729c1b97f49aa15e9b3aa11-c317f6ed1d9a719ac1f3dd97905d6ad4f3e2ae70ead8696aa90ff9cab2bf4be6"
+  },
+  "final": {
+    "path": "results/571918b-final.xml",
+    "passed": 457,
+    "sha256": "a0d3dee56fed15867c0f3c8e5ee72a2bc01dda073ba0f1d1a889b45d4fc98809",
+    "revision": "571918b7f72325c6f729c1b97f49aa15e9b3aa11-79c9c080a52f2e106af2dd5e0e6799936f4e95ab2c11e7bc1cca3b9cf27451f6"
+  },
+  "independent": {
+    "path": "results/571918b-independent.xml",
+    "passed": 457,
+    "sha256": "c1db8e573536f3e1a2df29c371cb0f1607f69d31c678171d7ac778712d22c727",
+    "revision": "571918b7f72325c6f729c1b97f49aa15e9b3aa11-79c9c080a52f2e106af2dd5e0e6799936f4e95ab2c11e7bc1cca3b9cf27451f6"
+  },
+  "mutations": {
+    "safety": {
+      "detected": 10,
+      "sha256": "295dc0bfcc739392163b59d0d120dbc4bee05d2ef09f845a6cfac86b46c227d7"
+    },
+    "verification": {
+      "detected": 15,
+      "sha256": "0eab99addcec0d1c1b064925efd304e0f590cd71a41cfeb53a31ae9696cc8e8c"
+    },
+    "phase_next": {
+      "detected": 13,
+      "sha256": "0459a4fdd0b5c4397327ebe1d45ff856bb18a08c3ba64d4bc5095f8f5cfdb4ca"
+    },
+    "forward": {
+      "detected": 9,
+      "sha256": "971a9bd3ea9c62000418b2fc9923950fc64bda4894cd6cfe970f9df60b8d8bfa"
+    },
+    "forward_reaudit": {
+      "detected": 3,
+      "sha256": "e254aa7f0a6cdfa281bd0bf80ade259e1b525a8b3effccd1d22c8f28e96c6ae2"
+    },
+    "forward_actions": {
+      "detected": 3,
+      "sha256": "75bea1bee3e39826231592b4ee120682932dac79ce7da7d24b7418486064ed78"
+    },
+    "forward_replay": {
+      "detected": 3,
+      "sha256": "9df0542353b97b5c8ed67e320eab87e6dff40af1edbaa4b405f7862ad29cdc71"
+    },
+    "forward_checkpoint": {
+      "detected": 2,
+      "sha256": "cf33ae25442d050c4134708a030fe35c5cadfc59778bb01f5ca15d2b96700d73"
+    }
+  },
+  "long_250": {
+    "sessions": 250,
+    "rebalances": 12,
+    "final_equity": 1107.0220407538984,
+    "replay": {
+      "status": "PENDING",
+      "signals": 13,
+      "valuations": 250,
+      "pending_signals": [
+        "2025-12-31"
+      ],
+      "legacy_cuts": []
+    },
+    "checkpoint_extension": "PASS",
+    "sqlite_bytes": 10899456,
+    "seconds": 41.47454716700122
+  },
+  "long_251": {
+    "sessions": 251,
+    "rebalances": 13,
+    "final_equity": 1107.4504817677548,
+    "replay": {
+      "status": "VERIFIED",
+      "signals": 13,
+      "valuations": 251,
+      "pending_signals": [],
+      "legacy_cuts": []
+    },
+    "checkpoint_extension": "PASS",
+    "sqlite_bytes": 10911744,
+    "seconds": 46.34353879199989
+  },
+  "matrix_status": {
+    "BLOCKED": 29
+  },
+  "gates": {
+    "G0": "NO-GO",
+    "G1": "NO-GO",
+    "G2": "NO-GO",
+    "G3": "NO-GO",
+    "G4": "NO-GO",
+    "G5": "NO-GO",
+    "G6": "NO-GO",
+    "G7": "NO-GO",
+    "G8": "NO-GO",
+    "G9": "NO-GO"
+  },
+  "decision": "EXTERNAL_OBSERVATION_PENDING",
+  "checkpoint_root": "1795c6c8f512c4719b99781c35194eee63113a26082afc36af22c57e3cb17975"
+}
