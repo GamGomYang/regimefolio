@@ -134,6 +134,8 @@ macOS 자동 실행을 설치하면 **로그인 시 한 번, 이후 깨어 있�
 
 ## 시작하기
 
+공개 데이터의 실제 수신 시각을 기준으로 월말 신호와 다음 거래일 모의 평가를 검증하려면 [전향 관측 가이드](docs/usage.md#전향-관측)를 따르세요. 전향 관측은 별도 DB에 기록하며 독립 재생과 체크포인트 검증을 지원합니다. [현재 검증 상태](docs/verification/current-status.md)
+
 ```bash
 git clone https://github.com/GamGomYang/regimefolio.git
 cd regimefolio
@@ -142,7 +144,6 @@ source .venv/bin/activate
 pip install -r requirements.txt
 python fetch_data.py
 python backtest.py
-python daily_job.py --skip-fetch
 streamlit run dashboard_app.py
 ```
 

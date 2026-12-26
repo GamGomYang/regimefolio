@@ -32,6 +32,7 @@ def read_json(path):
 def copy_signals(path,market_db):
     with closing(sqlite3.connect(f'file:{market_db}?mode=ro',uri=True)) as source:
         source.row_factory=sqlite3.Row
+        source.execute("BEGIN")
         if live_core.validate_market(source):raise SafetyError('MARKET_NOT_READY')
         latest=source.execute('SELECT s.signal_date FROM live_signal_snapshots s JOIN signal_provenance p USING(signal_date) WHERE s.is_month_end=1 ORDER BY s.signal_date DESC LIMIT 1').fetchone()
         if not latest:raise SafetyError('CONFIRMED_SIGNAL_REQUIRED')
@@ -55,7 +56,7 @@ def backup(path,destination):
 
 def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command',choices=['init','import-movements','settle','sync-signals','sync','stream','enable','halt','status','plan','create','cancel','modify','recover','backup'])
+    parser.add_argument('command',choices=['init','import-movements','settle','sync-signals','sync','stream','enable','halt','status','plan','create','cancel','modify','recover','backup','journal-anchor'])
     parser.add_argument('--db',type=Path,default=live_core.ROOT/'data'/'toss_execution.db')
     parser.add_argument('--market-db',type=Path,default=live_core.DEFAULT_DB)
     parser.add_argument('--account',default=os.environ.get('TOSS_ACCOUNT_SEQ'))
@@ -73,7 +74,12 @@ def main(argv=None):
         if args.db.resolve()==live_core.DEFAULT_DB.resolve():raise SafetyError('DEDICATED_EXECUTION_DATABASE_REQUIRED')
         if not args.account or not args.account.isdigit():raise SafetyError('ACCOUNT_REQUIRED')
         if args.command in {'create','cancel','modify'} and not args.enable_orders:raise SafetyError('LIVE_ORDER_TRANSPORT_DISABLED')
-        if args.command=='backup':
+        if args.command == 'journal-anchor':
+            from broker.witness import anchor
+            with closing(sqlite3.connect(args.db.resolve().as_uri() + '?mode=ro', uri=True)) as conn:
+                conn.execute('BEGIN')
+                result = {'sha256': anchor(conn, args.account)}
+        elif args.command=='backup':
             if not args.output:raise SafetyError('BACKUP_TARGET_REQUIRED')
             result={'backup':backup(args.db,args.output)}
         else:
@@ -111,7 +117,7 @@ def main(argv=None):
                 service=TradingService(args.db,client,market_db=args.market_db,replacement_semantics=args.replacement_semantics,replacement_evidence=args.replacement_evidence)
                 if args.command=='sync':result={'reconciled':service.reconcile(cash_evidence=read_json(args.cash_file))}
                 elif args.command=='stream':
-                    stream=OrderStream(ledger,client,synchronize=lambda:service.reconcile(cash_evidence=read_json(args.cash_file)),ingest=service.ingest)
+                    stream=OrderStream(service.ledger,client,synchronize=lambda:service.reconcile(cash_evidence=read_json(args.cash_file)),ingest=service.ingest)
                     stop=threading.Event()
                     try:stream.run(stop)
                     except KeyboardInterrupt:stop.set()
@@ -121,7 +127,10 @@ def main(argv=None):
                 else:
                     if args.command=='cancel':operation=service.cancel(args.intent)
                     else:
-                        intent=engine.get(args.intent);quote=client.prices([intent['symbol']])[0]
+                        intent = engine.get(args.intent)
+                        prices = client.prices(live_core.TRADE_TICKERS)
+                        quote = next(q for q in prices if q['symbol'] == intent['symbol'])
+                        quote = dict(quote, portfolio=[q for q in prices if q is not quote])
                         operation=service.create(args.intent,quote) if args.command=='create' else service.modify(args.intent,args.price,quote,quantity=args.quantity)
                     result={'operation':operation,'state':service.operation(operation)['state']}
         print(json.dumps(result,ensure_ascii=False,indent=2));return 0

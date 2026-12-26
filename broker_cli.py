@@ -14,13 +14,25 @@ from safety import SafetyError
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command', choices=['sync','preview'])
+    parser.add_argument('command', choices=['sync','preview','transactions','rehearse'])
+    parser.add_argument('--evidence',type=Path)
     parser.add_argument('--db', type=Path, default=live_core.ROOT/'data'/'toss_readonly.db')
     parser.add_argument('--market-db', type=Path, default=live_core.DEFAULT_DB)
     parser.add_argument('--budget-usd')
     args = parser.parse_args()
     try:
-        if args.command == 'sync':
+        if args.command == 'rehearse':
+            from broker.rehearsal import compare
+            if not args.evidence:
+                raise SafetyError("EVIDENCE_REQUIRED")
+            result = compare(args.db, json.loads(args.evidence.read_text()))
+        elif args.command == 'transactions':
+            from broker.transactions import cash_movements, collect
+            client = TossClient()
+            if client.account not in {str(r['accountSeq']) for r in client.accounts()}:
+                raise SafetyError('ACCOUNT_NOT_AUTHORIZED')
+            result = cash_movements(collect(client.transactions_page))
+        elif args.command == 'sync':
             args.db.parent.mkdir(parents=True, exist_ok=True)
             private_database(args.db)
             result = sync(TossClient(), args.db)

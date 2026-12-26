@@ -76,6 +76,23 @@ def fingerprint(value):
 
 
 def parse(source, symbol, raw, version):
+    if source == "fred" and version == "table":
+        if not re.search(rb"<td>\s*T5YIE\s*</td>", raw):
+            raise ValueError("FRED_SERIES_MISMATCH")
+        table, = re.findall(rb'<table id="data-table-observations"[^>]*>.*?<tbody>(.*?)</tbody>', raw, re.S)
+        rows = [re.findall(rb"<t[hd]\b[^>]*>\s*([^<]+?)\s*</t[hd]>", row)
+                for row in re.findall(rb"<tr>(.*?)</tr>", table, re.S)]
+        extra, = re.findall(rb'<div id="extra-rows">(.*?)</div>', raw, re.S)
+        rows.extend(line.split(b"|") for line in extra.strip().split(b"#") if line)
+        periods = re.findall(rb"<td>\s*(\d{4}-\d\d-\d\d) to (\d{4}-\d\d-\d\d)\s*</td>", raw)
+        dates = [day.strip() for day, _ in rows]
+        if not dates or dates != sorted(set(dates)) or (periods and periods != [(dates[0], dates[-1])]):
+            raise ValueError("FRED_TABLE_RANGE_MISMATCH")
+        for day, value in rows:
+            day, value = day.strip(), value.strip()
+            if value != b".":
+                yield "T5YIE", day.decode("ascii"), value.decode("ascii"), None
+        return
     if source == "fred-page":
         # A dataset update identifies the displayed edition, not an observation release time.
         visible = set(re.findall(rb'(\d{4}-\d{2}-\d{2}):\s*<span class="series-meta-observation-value">([-+\d.]+)</span>', raw))
@@ -160,7 +177,9 @@ def collect(conn, source, symbol="SPY", version=None):
     urls = {"fred-page":"https://fred.stlouisfed.org/series/T5YIE", "fred":"https://fred.stlouisfed.org/graph/fredgraph.csv?id=T5YIE",
             "yahoo":f"https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?range=2y&interval=1d&events=div%2Csplits%2CcapitalGains",
             "sharadar":f"https://api.sharadar.com/v1.0/data/funds?api_key=test-api-key&ticker={symbol}&format=csv&fields=ticker,date,closeadj,lastupdated"}
-    if source == "mirror":
+    if source == "fred" and version == "table":
+        url = "https://fred.stlouisfed.org/data/T5YIE.txt"
+    elif source == "mirror":
         if not re.fullmatch("[0-9a-f]{40}", version or ""):
             raise ValueError("FULL_MIRROR_REVISION_REQUIRED")
         url = f"https://raw.githubusercontent.com/manisahni/marketdata/{version}/daily_adjclose.csv"

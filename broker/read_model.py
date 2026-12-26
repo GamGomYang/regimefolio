@@ -9,6 +9,7 @@ import pandas as pd
 
 from safety import SafetyError, decimal, fresh, utc
 from broker.toss import TossClient
+from broker.target_guard import target_units
 from broker.security import private_database
 
 SCHEMA = """
@@ -114,7 +115,7 @@ def preview(market_conn, path, account, budget, now=None):
         quantity = held.get(ticker,Decimal(0))
         if quantity != quantity.to_integral_value():
             raise SafetyError('FRACTIONAL_POSITION_REQUIRES_REVIEW')
-        target = (budget * weights.get(ticker,Decimal(0)) / price).to_integral_value(rounding='ROUND_FLOOR')
+        target = target_units(budget, weights.get(ticker, Decimal(0)), price)
         difference = target - quantity
         if difference:
             if difference < 0 and -difference > decimal(snapshot['sellable'].get(ticker,0),zero=True):

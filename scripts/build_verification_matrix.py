@@ -29,6 +29,14 @@ def add(key,module,*tests):
     nodes.setdefault(key,[]).extend('tests/test_'+module+'.py::test_'+t for t in tests)
 
 
+add('T07','live_preflight','portfolio_prices_required_and_sealed')
+add('T22','live_preflight','cli_stream_reconciles_with_its_own_lease')
+add('T16','live_preflight','transaction_pages_are_account_scoped')
+add('T04','live_preflight','readiness_without_receipts')
+add('T05','live_preflight','truncated_fred_table_rejected')
+add('T07','live_preflight','rotation_requires_selling_before_buying')
+add('T15','live_preflight','saved_balance_and_two_asset_rehearsal')
+add('T24','live_preflight','independent_anchor_rejects_joint_rollback')
 add('T07','verification_p0','t07_missing_valuation[CREATE]','t07_missing_valuation[MODIFY]')
 add('T09','toss_client',*[f'quote_field_rejection[change{i}]' for i in range(3)])
 add('T13','reference_model','amount_regression_with_progress','replayed_fee_requires_dispute','independent_two_orders_settlement_fx')
@@ -86,7 +94,7 @@ invalid = sorted(n for group in nodes.values() for n in group if seen[n]!=1 or n
 if not expected or expected != seen or invalid or len(cases)!=len(passed):
     raise SystemExit('Incomplete, duplicate or unsuccessful JUnit evidence '+str(invalid))
 external = {'T08':'Token issuer contract unverified',
-            'T12':'AsyncAPI 1.2.3 historical evidence only, gap recovery unverified',
+            'T12':'AsyncAPI 1.2.3 pinned, gap recovery unverified',
             'T15':'independent currency balances unavailable',
             'T16':'stable transaction ID and independent balance unavailable',
             'T21':'production receipt authentication unavailable',
@@ -99,6 +107,9 @@ for item in audit:
     key = item['test_id']
     status = 'BLOCKED' if key in external or key in partial else 'NOT_IMPLEMENTED'
     rows.append({'test_id':key,'invariant_id':item['invariant_id'],
+                 'test_execution':'PASSED' if key in nodes else 'NOT_RUN',
+                 'invariant_review':'PENDING','external_requirement':external.get(key),
+                 'reviewer':None,'valid_until':None,
                  'status':status,'test_nodes':nodes.get(key,[]),
                  'junit_sha256':hashlib.sha256(report).hexdigest(),
                  'source_revision':revision,

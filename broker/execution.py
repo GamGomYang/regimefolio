@@ -99,14 +99,14 @@ class TradingService:
         if conn.execute("SELECT 1 FROM execution_operations x JOIN order_intents o ON o.id=x.intent_id WHERE o.account=? AND x.state IN ('SUBMITTING','UNKNOWN','ACKNOWLEDGED')",(self.account,)).fetchone():
             raise SafetyError('UNRESOLVED_OPERATION')
 
-    def restore_epoch(self, journal_path):
+    def restore_epoch(self, journal_path, *, expected_anchor=None):
         # Explicit offline recovery still requires a new stream and reconciliation.
         if not self.offline:
             raise SafetyError('RESTORE_DISABLED')
         with self.ledger.transaction() as conn:
             if conn.execute("SELECT 1 FROM execution_operations WHERE state IN ('SUBMITTING','UNKNOWN','ACKNOWLEDGED')").fetchone():
                 raise SafetyError('UNRESOLVED_OPERATION')
-            witness.check(conn,self.account,journal_path,restore=True)
+            witness.check(conn,self.account,journal_path,restore=True,expected_anchor=expected_anchor)
             conn.execute('UPDATE ledger_accounts SET halted=1,checked_generation=-1 WHERE account=?',(self.account,))
             conn.execute('UPDATE broker_accounts SET stopped=1,reconciled=0 WHERE account=?',(self.account,))
             conn.execute("UPDATE stream_state SET state='DISCONNECTED',generation=NULL WHERE account=?",(self.account,))
@@ -228,14 +228,31 @@ class TradingService:
             if submitted+gross>self.engine.limits.daily_usd:
                 raise SafetyError('DAILY_LIMIT')
             vector.extend([str(spent),str(gross),str(submitted)])
-            # A single-symbol synthetic cut. Multi-asset valuation requires separate evidence.
-            cut = dict(active=[symbol],weights=json.loads(signal[1],parse_float=str),prices={symbol:quote['lastPrice']},
+            if (cal.previous_session(day).date().isoformat() != signal[0]
+                    or not cal.session_close(signal[0]) <= utc(signal[4]) < cal.session_open(day)):
+                raise SafetyError('INELIGIBLE_SIGNAL_SESSION')
+            weights = json.loads(signal[1],parse_float=str)
+            active = set(weights) | set(held) | {symbol} | {o['symbol'] for o in orders}
+            if not active <= set(live_core.TRADE_TICKERS):
+                raise SafetyError('UNVERIFIED_TARGET')
+            prices = {}
+            for mark in [quote, *quote.get('portfolio', [])]:
+                ticker = mark['symbol']
+                if ticker in prices or mark.get('currency') != 'USD':
+                    raise SafetyError('QUOTE_MISMATCH')
+                fresh(mark['timestamp'], now, self.engine.limits.quote_age_seconds)
+                prices[ticker] = mark['lastPrice']
+            if not active <= prices.keys():
+                raise SafetyError('INCOMPLETE_PORTFOLIO_PRICES')
+            cut = dict(active=active,weights=weights,prices=prices,
                        nav=snap['nav'],holdings=held,settled_usd=cash['settled']['USD'],
                        unsettled_usd=cash['unsettled']['USD'],
                        buying_power=snap['buying_power'],sellable=snap['sellable'],open_orders=orders,
                        fee_buffer=str(self.engine.limits.fee_buffer),limit=request['price'],
-                       signal_at=account['checked_at'],snapshot_at=broker['snapshot_at'],now=now)
+                       checked_at=account['checked_at'],snapshot_at=broker['snapshot_at'],now=now)
             signed = allowed_delta(cut,symbol,side=row['side'],quantity=remaining)
+            if signed > 0 and any(allowed_delta(cut, other) < 0 for other in active - {symbol}):
+                raise SafetyError('SELL_BEFORE_BUY_REQUIRED')
             if signed != remaining * (1 if row['side']=='BUY' else -1):
                 raise SafetyError('TARGET_QUANTITY_EXCEEDED')
             vector.extend([tuple(signal),signed])

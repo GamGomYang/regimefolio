@@ -142,6 +142,16 @@ class TossClient:
             raise BrokerError("INVALID_PRICES") from None
         return rows
 
+    def transactions_page(self, *, limit, cursor=None):
+        if type(limit) is not int or not 1 <= limit <= 100:
+            raise BrokerError("INVALID_PAGE_LIMIT")
+        params = {"limit": limit}
+        if cursor is not None:
+            if not isinstance(cursor, str) or not cursor:
+                raise BrokerError("INVALID_CURSOR")
+            params["cursor"] = cursor
+        return self._get("/api/v1/transactions", params, account=True)
+
     def holdings(self):
         result = self._get("/api/v1/holdings", account=True)
         if not isinstance(result, dict) or not isinstance(result.get("items"), list):

@@ -13,7 +13,7 @@ from market_evidence import archive
 from safety import utc
 
 TABLES = ("payload","edition","member","receipt","forward_signal","forward_nav",
-          "forward_cut","forward_adjustment")
+          "forward_cut","forward_adjustment","collection_failure")
 REQUIRED = TABLES[:6]
 
 

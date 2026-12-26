@@ -5,6 +5,7 @@ A crash between commits produces a mismatch and cannot unlock a resend.
 """
 from contextlib import closing
 import hashlib
+import json
 from pathlib import Path
 import sqlite3
 import uuid
@@ -35,10 +36,24 @@ def enroll(conn, account, path):
     conn.execute('INSERT INTO recovery_epoch VALUES(?,?,0)',(account,epoch))
 
 
-def check(conn, account, path, *, reserve=None, restore=False):
+def anchor(conn, account):
+    """Bind the account, epoch and consumed operations to an independently retained value."""
+    epoch = conn.execute("SELECT epoch FROM recovery_epoch WHERE account=?", (account,)).fetchone()
+    if not epoch or not epoch[0]:
+        raise SafetyError("JOURNAL_MISSING")
+    entries = conn.execute("""SELECT op, fingerprint, day, gross FROM dispatch_log
+                              WHERE account=? ORDER BY op""", (account,))
+    history = [tuple(r) for r in entries]
+    body = json.dumps([account, epoch[0], history], separators=(',', ':')).encode()
+    return hashlib.sha256(body).hexdigest()
+
+
+def check(conn, account, path, *, reserve=None, restore=False, expected_anchor=None):
     local = conn.execute('SELECT epoch,quarantine FROM recovery_epoch WHERE account=?',(account,)).fetchone()
     if not local or bool(local[1]) != restore:
         raise SafetyError('RESTORE_QUARANTINED')
+    if expected_anchor is not None and anchor(conn, account) != expected_anchor:
+        raise SafetyError('JOURNAL_ANCHOR_MISMATCH')
     path = Path(path)
     if not path.is_file() or path.is_symlink():
         raise SafetyError('JOURNAL_MISSING')

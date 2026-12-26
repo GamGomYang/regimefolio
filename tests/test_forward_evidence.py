@@ -12,6 +12,36 @@ import live_core
 import vintages
 
 
+def test_partial_batch_and_fred_fallback(tmp_path, monkeypatch, capsys):
+    import io
+    import sys
+    import market_evidence
+    import observe_market
+    db = tmp_path / "batch.db"
+    def response(request, **kwargs):
+        if "/data/T5YIE" in request.full_url:
+            return io.BytesIO(b'<td>T5YIE</td><table id="data-table-observations"><tbody>'
+                              b'<tr><th>2026-12-22</th><td>2.16</td></tr></tbody></table>'
+                              b'<div id="extra-rows">#2026-12-23| . #2026-12-24| 2.16</div>')
+        raise TimeoutError()
+    monkeypatch.setattr(market_evidence, "urlopen", response)
+    monkeypatch.setattr(sys, "argv", ["observe_market", "collect", "--db", str(db), "--source", "fred"])
+    observe_market.main()
+    assert json.loads(capsys.readouterr().out)[0]["csv_error"] == "TimeoutError"
+    with archive(db) as conn:
+        assert verify(conn)["edition"] == 2
+        assert conn.execute("SELECT count(*) FROM collection_failure").fetchone()[0] == 1
+        calls = []
+        def collect(conn, source, symbol, version):
+            calls.append(symbol)
+            if symbol == "SPY":
+                raise TimeoutError()
+            return "ok"
+        monkeypatch.setattr(observe_market, "collect", collect)
+        result = observe_market.collect_batch(conn, "yahoo", ["SPY", "XLE"])
+        assert calls == ["SPY", "XLE"] and result[1]["sha256"] == "ok"
+
+
 def test_content_receipts_and_revisions(tmp_path):
     db = tmp_path / "archive.db"
     conn = archive(db,create=True)

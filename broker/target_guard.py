@@ -23,9 +23,32 @@ def limit_price(value):
     return price
 
 
+def target_units(budget, weight, price):
+    return number(budget) * number(weight, True) // number(price)
+
+
+def rebalance(cut):
+    """Return one executable phase. Reserve each proposed buy for subsequent legs."""
+    deltas = {s: allowed_delta(cut, s) for s in sorted(cut['active'])}
+    selling = any(q < 0 for q in deltas.values())
+    pending = list(cut['open_orders'])
+    rows = []
+    for symbol, delta in deltas.items():
+        if not delta or (delta < 0) != selling:
+            continue
+        side = 'SELL' if selling else 'BUY'
+        limit = cut['limits'][symbol]
+        limit_price(limit)
+        allowed_delta(dict(cut, open_orders=pending, limit=limit), symbol,
+                      side=side, quantity=abs(delta))
+        rows.append(dict(symbol=symbol, side=side, quantity=str(abs(delta)), limit=limit))
+        pending.append(dict(symbol=symbol, side=side, remaining=str(abs(delta)), limit=limit))
+    return rows
+
+
 def allowed_delta(cut, symbol, *, side=None, quantity=None):
     now = cut['now']
-    fresh(cut['signal_at'], now, 30)
+    fresh(cut.get('checked_at', cut.get('signal_at')), now, 30)
     fresh(cut['snapshot_at'], now, 30)
     active = set(cut['active'])
     weights = {k: number(v, True) for k, v in cut['weights'].items()}
@@ -56,7 +79,7 @@ def allowed_delta(cut, symbol, *, side=None, quantity=None):
                 pending_buy += q
         elif k == symbol:
             pending_sell += q
-    target = (nav * weights.get(symbol, 0)) // prices[symbol]
+    target = target_units(cut['nav'], cut['weights'].get(symbol, 0), cut['prices'][symbol])
     delta = target - held[symbol] - pending_buy + pending_sell
     if (delta > 0 and pending_sell) or (delta < 0 and pending_buy):
         raise SafetyError('OPPOSITE_PENDING')
